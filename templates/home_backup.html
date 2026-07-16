@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bursa Voiajorilor – Platformă Premium de Licitații Columbofile din România{% endblock %}
+
+{% block extra_head %}
+<meta name="description" content="Bursa Voiajorilor este platforma #1 din România pentru licitații de porumbei voiajori. Cumpără și vinde porumbei de rasă prin licitații transparente, sigure și în timp real. Alătură-te comunității columbofile!">
+<meta name="keywords" content="porumbei voiajori, licitații porumbei, columbofile, porumbei de rasă, cumpără porumbei, vinde porumbei, licitație online, crescător porumbei, România">
+<meta property="og:title" content="Bursa Voiajorilor – Licitații Premium de Porumbei Voiajori">
+<meta property="og:description" content="Platformă modernă de licitații columbofile. Cumpără și vinde porumbei de rasă prin licitații transparente și sigure.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bursavoiajorilor.ro">
+<meta property="og:image" content="{% static 'images/bursavoiajorilor.png' %}">
+<meta property="og:locale" content="ro_RO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bursa Voiajorilor – Licitații Premium de Porumbei Voiajori">
+<meta name="twitter:description" content="Platformă modernă de licitații columbofile din România.">
+<link rel="canonical" href="https://bursavoiajorilor.ro/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Bursa Voiajorilor",
+  "url": "https://bursavoiajorilor.ro",
+  "description": "Platformă premium de licitații columbofile din România",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://bursavoiajorilor.ro/licitatii/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<style>
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    @keyframes countUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-fade-up { animation: fadeUp 0.8s ease-out forwards; }
+    .animate-scale-in { animation: scaleIn 0.6s ease-out forwards; }
+    .animate-count { animation: countUp 0.5s ease-out forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+    .hero-gradient { background: linear-gradient(135deg, #f0fafa 0%, #ffffff 40%, #f0fafa 100%); }
+    .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .text-gradient { background: linear-gradient(135deg, #1a7a7a, #115959); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .shine { position: relative; overflow: hidden; }
+    .shine::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent); transform: rotate(30deg); transition: 0.5s; }
+    .shine:hover::after { left: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-8 pb-16 md:pt-16 md:pb-24 relative overflow-hidden" aria-label="Prezentare platformă">
+
+    <!-- Decorative blobs -->
+    <div class="absolute top-0 right-0 w-72 h-72 bg-brand/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-brand/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3 pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+
+            <!-- Text -->
+            <div class="text-center lg:text-left order-2 lg:order-1">
+                <div class="inline-flex items-center px-3 py-1.5 rounded-full bg-white border border-brand/20 text-brand text-xs sm:text-sm font-medium mb-6 animate-fade-up shadow-sm">
+                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+                    Platformă verificată de licitații columbofile
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-5 animate-fade-up delay-100">
+                    <span class="text-gray-800">Licitații de</span><br>
+                    <span class="text-gradient">Porumbei Voiajori</span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-gray-500 mb-8 max-w-lg mx-auto lg:mx-0 animate-fade-up delay-200 leading-relaxed">
+                    Cumpără și vinde porumbei de rasă prin licitații transparente, sigure și în timp real. Comunitatea columbofilă #1 din România.
+                </p>
+
+                <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-3 animate-fade-up delay-300">
+                    <a href="{% url 'licitatii:lista' %}" class="shine bg-brand hover:bg-brand-dark text-white px-7 py-3.5 rounded-xl text-base font-semibold transition-all shadow-lg shadow-brand/25 hover:shadow-xl hover:shadow-brand/30 inline-flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        Vezi Licitațiile
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'accounts:register' %}" class="bg-white border-2 border-gray-200 text-gray-700 hover:border-brand hover:text-brand px-7 py-3.5 rounded-xl text-base font-semibold transition-all inline-flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                        Creează cont gratuit
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Trust signals -->
+                <div class="flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 mt-8 animate-fade-up delay-400">
+                    <span class="inline-flex items-center text-xs text-gray-400 gap-1.5">
+                        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        Anti-sniping
+                    </span>
+                    <span class="inline-flex items-center text-xs text-gray-400 gap-1.5">
+                        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        Conturi verificate
+                    </span>
+                    <span class="inline-flex items-center text-xs text-gray-400 gap-1.5">
+                        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        100% transparent
+                    </span>
+                </div>
+            </div>
+
+            <!-- Hero visual -->
+            <div class="order-1 lg:order-2 flex justify-center animate-scale-in">
+                <div class="relative">
+                    <div class="w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 bg-gradient-to-br from-brand/10 to-brand/5 rounded-3xl rotate-6 absolute inset-0 -z-10"></div>
+                    <img src="{% static 'images/bursavoiajorilor.png' %}" alt="Bursa Voiajorilor – Platformă de licitații columbofile" class="w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 object-contain animate-float drop-shadow-xl" width="320" height="320">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats cu animație -->
+<section class="py-10 md:py-14 -mt-8 relative z-20" aria-label="Statistici platformă">
+    <div class="max-w-4xl mx-auto">
+        <div class="grid grid-cols-3 gap-3 sm:gap-6">
+            <div class="text-center p-4 sm:p-6 glass rounded-2xl border border-white/50 shadow-lg animate-count">
+                <div class="text-2xl sm:text-4xl font-extrabold text-brand" data-count="{{ total_licitatii|default:'0' }}">{{ total_licitatii|default:"0" }}</div>
+                <div class="text-[10px] sm:text-sm text-gray-500 mt-1 font-medium">Licitații active</div>
+            </div>
+            <div class="text-center p-4 sm:p-6 glass rounded-2xl border border-white/50 shadow-lg animate-count delay-100">
+                <div class="text-2xl sm:text-4xl font-extrabold text-brand" data-count="{{ total_porumbei|default:'0' }}">{{ total_porumbei|default:"0" }}</div>
+                <div class="text-[10px] sm:text-sm text-gray-500 mt-1 font-medium">Porumbei listați</div>
+            </div>
+            <div class="text-center p-4 sm:p-6 glass rounded-2xl border border-white/50 shadow-lg animate-count delay-200">
+                <div class="text-2xl sm:text-4xl font-extrabold text-brand" data-count="{{ total_utilizatori|default:'0' }}">{{ total_utilizatori|default:"0" }}</div>
+                <div class="text-[10px] sm:text-sm text-gray-500 mt-1 font-medium">Membri activi</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Licitații Active -->
+{% if licitatii_active %}
+<section class="py-10 md:py-16" aria-label="Licitații active">
+    <div class="flex items-end justify-between mb-8">
+        <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-green-600 bg-green-50 px-2.5 py-1 rounded-full mb-2">
+                <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                Live acum
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">Licitații Active</h2>
+        </div>
+        <a href="{% url 'licitatii:lista' %}" class="hidden sm:inline-flex items-center gap-1 text-brand hover:text-brand-dark text-sm font-semibold transition group">
+            Vezi toate
+            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        {% for licitatie in licitatii_active %}
+        <a href="{% url 'licitatii:detalii' licitatie.pk %}" class="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 block">
+            <div class="h-48 sm:h-52 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
+                {% if licitatie.porumbel.imagini.first %}
+                    <img src="{{ licitatie.porumbel.imagini.first.imagine.url }}" alt="Porumbel {{ licitatie.porumbel.serie_inel }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" width="400" height="300">
+                {% else %}
+                    <div class="text-center text-gray-300">
+                        <svg class="w-14 h-14 mx-auto opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                {% endif %}
+                <!-- Badges -->
+                <div class="absolute top-3 left-3 flex gap-2">
+                    <span class="bg-white/90 backdrop-blur text-gray-700 text-[10px] sm:text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm">
+                        {{ licitatie.porumbel.get_sex_display }}
+                    </span>
+                </div>
+                <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
+            </div>
+            <div class="p-4 sm:p-5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-gray-800 text-sm sm:text-base truncate">{{ licitatie.porumbel.serie_inel }}{% if licitatie.porumbel.nume %} – {{ licitatie.porumbel.nume }}{% endif %}</h3>
+                        <p class="text-xs sm:text-sm text-gray-400 mt-0.5">{{ licitatie.porumbel.culoare }} · {{ licitatie.porumbel.an_nastere }} · <span class="text-brand/70">{{ licitatie.vanzator.username }}</span></p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-gray-50 flex justify-between items-end">
+                    <div>
+                        <p class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider font-medium">Preț curent</p>
+                        <p class="text-lg sm:text-xl font-extrabold text-brand mt-0.5">{{ licitatie.pret_curent }} <span class="text-xs font-semibold">RON</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] sm:text-xs text-gray-400 font-medium">Timp rămas</p>
+                        <p class="countdown-mini text-xs sm:text-sm font-semibold text-gray-700 mt-0.5 tabular-nums" data-end="{{ licitatie.end_time|date:'c' }}">
+                            <span class="cd-text">--:--:--</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-6 sm:hidden">
+        <a href="{% url 'licitatii:lista' %}" class="inline-flex items-center gap-1 text-brand font-semibold text-sm">
+            Vezi toate licitațiile
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</section>
+{% else %}
+<section class="py-10 md:py-16 text-center" aria-label="Licitații">
+    <div class="max-w-md mx-auto bg-white rounded-2xl border border-gray-100 shadow-sm p-10">
+        <div class="w-16 h-16 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-brand/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-800 mb-2">Nu sunt licitații active momentan</h2>
+        <p class="text-gray-400 text-sm">Revino în curând sau creează-ți un cont pentru a fi notificat când apar licitații noi.</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" class="inline-flex items-center gap-2 mt-6 bg-brand hover:bg-brand-dark text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition shadow-lg shadow-brand/20">
+            Creează cont gratuit
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Cum funcționează -->
+<section class="py-12 md:py-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-gray-50" aria-label="Cum funcționează platforma">
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-10 md:mb-14">
+            <span class="inline-flex items-center text-xs font-semibold text-brand bg-brand-50 px-3 py-1 rounded-full mb-3 uppercase tracking-wider">Simplu & Rapid</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">Cum funcționează?</h2>
+            <p class="text-gray-500 mt-2 max-w-md mx-auto text-sm sm:text-base">Trei pași simpli te despart de primul tău porumbel voiajor</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Step 1 -->
+            <div class="relative bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow group">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-brand text-white rounded-xl flex items-center justify-center text-sm font-bold shadow-lg shadow-brand/30">1</div>
+                <div class="w-14 h-14 bg-brand-50 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-2 text-base">Creează un cont</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">Înregistrează-te gratuit ca cumpărător sau vânzător. Echipa noastră verifică fiecare cont pentru siguranța comunității.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="relative bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow group">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-brand text-white rounded-xl flex items-center justify-center text-sm font-bold shadow-lg shadow-brand/30">2</div>
+                <div class="w-14 h-14 bg-brand-50 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-2 text-base">Explorează licitațiile</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">Navighează prin porumbeii disponibili. Fiecare pasăre are fișă tehnică completă, arbore genealogic și galerie foto.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="relative bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow group">
+                <div class="absolute -top-3 -left-3 w-8 h-8 bg-brand text-white rounded-xl flex items-center justify-center text-sm font-bold shadow-lg shadow-brand/30">3</div>
+                <div class="w-14 h-14 bg-brand-50 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                    <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-2 text-base">Licitează și câștigă</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">Plasează oferte în timp real cu protecție anti-sniping. Prețul cel mai bun câștigă — simplu și corect!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Avantaje platformă -->
+<section class="py-12 md:py-20" aria-label="Avantaje platformă">
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-10 md:mb-14">
+            <span class="inline-flex items-center text-xs font-semibold text-brand bg-brand-50 px-3 py-1 rounded-full mb-3 uppercase tracking-wider">De ce noi?</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">Platformă construită pentru columbofilii adevărați</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <div class="flex gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 text-sm sm:text-base">Conturi verificate manual</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">Fiecare utilizator este aprobat de echipa administrativă pentru siguranța tuturor.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 text-sm sm:text-base">Algoritm anti-sniping</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">Prelungire automată cu 5 minute dacă se licitează în ultimele secunde. Fără surprize!</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 bg-purple-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 text-sm sm:text-base">Notificări instant</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">Primești alertă imediat când ești supralicitat sau când licitația se apropie de final.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="w-11 h-11 bg-amber-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 text-sm sm:text-base">Fișe tehnice complete</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">Serie inel, genealogie, performanțe, documente oficiale și galerie foto pentru fiecare porumbel.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Hall of Fame -->
+{% if hall_of_fame %}
+<section class="py-12 md:py-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-white" aria-label="Vânzări record - Hall of Fame">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10 md:mb-14">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-yellow-700 bg-yellow-50 px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clip-rule="evenodd"/></svg>
+                Vânzări record
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">Hall of Fame</h2>
+            <p class="text-gray-500 mt-2 text-sm sm:text-base">Cele mai valoroase tranzacții de pe platformă</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
+            {% for lic in hall_of_fame %}
+            <a href="{% url 'licitatii:detalii' lic.pk %}" class="group bg-white rounded-2xl shadow-sm border overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 {% if forloop.first %}border-yellow-300 ring-2 ring-yellow-200 col-span-2 sm:col-span-1{% else %}border-gray-100{% endif %}">
+                <div class="h-32 sm:h-40 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
+                    {% if lic.porumbel.imagini.first %}
+                        <img src="{{ lic.porumbel.imagini.first.imagine.url }}" alt="Porumbel {{ lic.porumbel.serie_inel }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" width="300" height="200">
+                    {% else %}
+                        <svg class="w-10 h-10 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    {% endif %}
+                    {% if forloop.first %}
+                    <div class="absolute top-2 left-2 bg-yellow-400 text-yellow-900 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg shadow flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                        #1
+                    </div>
+                    {% elif forloop.counter == 2 %}
+                    <div class="absolute top-2 left-2 bg-gray-200 text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-lg">#2</div>
+                    {% elif forloop.counter == 3 %}
+                    <div class="absolute top-2 left-2 bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-lg">#3</div>
+                    {% endif %}
+                </div>
+                <div class="p-3 sm:p-4">
+                    <h4 class="font-bold text-gray-800 text-xs sm:text-sm truncate">{{ lic.porumbel.serie_inel }}</h4>
+                    <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">{{ lic.vanzator.username }}</p>
+                    <div class="mt-2 sm:mt-3">
+                        <p class="text-base sm:text-lg font-extrabold text-brand">{{ lic.pret_curent }} <span class="text-[10px] sm:text-xs font-semibold">RON</span></p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">{{ lic.end_time|date:"d.m.Y" }}</p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Final -->
+{% if not user.is_authenticated %}
+<section class="py-12 md:py-20" aria-label="Înregistrare">
+    <div class="max-w-3xl mx-auto text-center">
+        <div class="bg-gradient-to-br from-brand to-brand-dark rounded-3xl p-8 sm:p-12 md:p-16 relative overflow-hidden shadow-2xl shadow-brand/20">
+            <!-- Decorative -->
+            <div class="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+
+            <div class="relative z-10">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white mb-4 leading-tight">
+                    Gata să intri în<br>comunitatea columbofilă?
+                </h2>
+                <p class="text-brand-light/80 text-sm sm:text-base mb-8 max-w-md mx-auto">
+                    Alătură-te sute de crescători și colecționari pasionați. Contul este gratuit și configurarea durează sub 2 minute.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-3">
+                    <a href="{% url 'accounts:register' %}" class="shine bg-white text-brand hover:bg-gray-50 px-8 py-3.5 rounded-xl text-base font-bold transition-all shadow-lg inline-flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                        Înregistrează-te gratuit
+                    </a>
+                    <a href="{% url 'licitatii:lista' %}" class="border-2 border-white/30 text-white hover:bg-white/10 px-8 py-3.5 rounded-xl text-base font-semibold transition inline-flex items-center justify-center gap-2">
+                        Explorează mai întâi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script>
+(function() {
+    function pad(n) { return n < 10 ? '0' + n : n; }
+    function tickAll() {
+        var now = Date.now();
+        document.querySelectorAll('.countdown-mini').forEach(function(el) {
+            var endTime = new Date(el.dataset.end).getTime();
+            var diff = Math.max(0, Math.floor((endTime - now) / 1000));
+            var txt = el.querySelector('.cd-text');
+            if (diff <= 0) { txt.textContent = 'Încheiată'; txt.classList.add('text-gray-400'); return; }
+            var d = Math.floor(diff / 86400); diff %= 86400;
+            var h = Math.floor(diff / 3600);  diff %= 3600;
+            var m = Math.floor(diff / 60);
+            var s = diff % 60;
+            txt.textContent = d > 0 ? d + 'z ' + pad(h) + ':' + pad(m) + ':' + pad(s) : pad(h) + ':' + pad(m) + ':' + pad(s);
+            if (d === 0 && h === 0 && m < 5) { txt.classList.add('text-red-600'); txt.classList.remove('text-gray-700'); }
+        });
+        requestAnimationFrame(tickAll);
+    }
+    tickAll();
+})();
+</script>
+{% endblock %}

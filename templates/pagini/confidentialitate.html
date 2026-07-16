@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Politica de Confidențialitate – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-shield-alt text-brand text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-black text-gray-900">Politica de Confidențialitate</h1>
+        <p class="text-gray-500 mt-2">Protecția datelor personale conform GDPR</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-8 space-y-8 text-sm text-gray-700 leading-relaxed">
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-info-circle text-brand"></i>1. Operator și Responsabil Date
+            </h2>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2">
+                <p><strong>Operatorul datelor:</strong> Bursa Voiajorilor (bursavoiajorilor.ro)</p>
+                <p><strong>Contact DPO:</strong> contact@bursavoiajorilor.ro</p>
+                <p><strong>Baza legală:</strong> Consimțământul utilizatorului și interesul legitim pentru funcționarea platformei</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-database text-brand"></i>2. Date Personale Colectate
+            </h2>
+            <div class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2">📱 Date de cont obligatorii</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-xs">
+                            <li>Nume utilizator (unique)</li>
+                            <li>Adresă email</li>
+                            <li>Parolă (criptată SHA-256)</li>
+                            <li>Rolul selectat (cumpărător/vânzător)</li>
+                        </ul>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2">👤 Date profil opționale</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-xs">
+                            <li>Nume și prenume</li>
+                            <li>Număr telefon</li>
+                            <li>Adresă completă</li>
+                            <li>Numele crescătoriei</li>
+                        </ul>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2">🎯 Date activitate</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-xs">
+                            <li>Oferte plasate în licitații</li>
+                            <li>Licitații create</li>
+                            <li>Porumbei adăugați și imagini</li>
+                            <li>Istoric notificări</li>
+                        </ul>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2">🔐 Date tehnice</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-xs">
+                            <li>Adresă IP pentru securitate</li>
+                            <li>User-Agent browser</li>
+                            <li>Timestamp acces</li>
+                            <li>Cookie-uri esențiale sesiune</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-target text-brand"></i>3. Scopurile Prelucrării
+            </h2>
+            <div class="space-y-3">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-2">🎯 Scopuri principale:</h3>
+                        <ul class="list-disc pl-6 space-y-1">
+                            <li><strong>Funcționarea platformei</strong> — gestionarea conturilor și licitațiilor</li>
+                            <li><strong>Comunicare</strong> — conectarea vânzătorilor cu cumpărătorii</li>
+                            <li><strong>Notificări</strong> — alertele despre oferte și rezultate</li>
+                            <li><strong>Securitate</strong> — prevenirea fraudei și a accesului neautorizat</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-2">⚖️ Baza legală:</h3>
+                        <ul class="list-disc pl-6 space-y-1">
+                            <li><strong>Consimțământ</strong> — pentru crearea contului</li>
+                            <li><strong>Contract</strong> — executarea serviciilor de licitație</li>
+                            <li><strong>Interes legitim</strong> — securitatea platformei</li>
+                            <li><strong>Obligație legală</strong> — conform cerințelor fiscale</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-share-alt text-brand"></i>4. Partajarea Datelor
+            </h2>
+            <div class="space-y-4">
+                <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+                    <h3 class="font-bold text-green-800 mb-2">🤝 Partajare controlată</h3>
+                    <p class="text-green-700 text-sm">Datele de contact ale câștigătorului sunt partajate cu vânzătorul <strong>DOAR după aprobarea rezultatelor</strong> de către administrator și confirmarea plății comisionului.</p>
+                </div>
+                
+                <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                    <h3 class="font-bold text-red-800 mb-2">🚫 Ce NU facem</h3>
+                    <ul class="list-disc pl-6 space-y-1 text-red-700 text-sm">
+                        <li>Nu vindem datele personale către terți</li>
+                        <li>Nu închiriem liste de contacte</li>
+                        <li>Nu folosim datele pentru marketing extern</li>
+                        <li>Nu partajăm datele cu rețelele sociale</li>
+                    </ul>
+                </div>
+
+                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+                    <h3 class="font-bold text-yellow-800 mb-2">⚖️ Excepții legale</h3>
+                    <p class="text-yellow-700 text-sm">Datele pot fi divulgate autorităților competente (poliție, ANAF, instanțe) doar în baza unei cereri legale justificate.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-user-shield text-brand"></i>5. Drepturile Tale GDPR
+            </h2>
+            <div class="space-y-4">
+                <p>Conform <strong>Regulamentului General privind Protecția Datelor (GDPR)</strong>, beneficiezi de următoarele drepturi:</p>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-eye text-blue-500"></i>Dreptul la acces
+                        </h3>
+                        <p class="text-sm">Poți solicita o copie completă a tuturor datelor personale pe care le procesăm despre tine.</p>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-edit text-green-500"></i>Dreptul la rectificare
+                        </h3>
+                        <p class="text-sm">Poți corecta datele incorecte din secțiunea Profil sau solicita modificări prin email.</p>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-trash text-red-500"></i>Dreptul la ștergere
+                        </h3>
+                        <p class="text-sm">Poți solicita ștergerea completă a contului și datelor asociate („dreptul de a fi uitat").</p>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-download text-purple-500"></i>Dreptul la portabilitate
+                        </h3>
+                        <p class="text-sm">Poți solicita exportul datelor în format JSON sau CSV pentru transfer către altă platformă.</p>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-ban text-orange-500"></i>Dreptul la opoziție
+                        </h3>
+                        <p class="text-sm">Poți obiecta la prelucrarea bazată pe interesul legitim (de ex. email-uri promoționale).</p>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-pause text-gray-500"></i>Dreptul la restricție
+                        </h3>
+                        <p class="text-sm">Poți solicita limitarea prelucrării în anumite circumstanțe (de ex. în timpul unei contestații).</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <p class="text-blue-800"><strong>📧 Contact pentru exercitarea drepturilor:</strong> contact@bursavoiajorilor.ro</p>
+                    <p class="text-blue-700 text-sm mt-1">⏱️ Termen răspuns: maxim 30 de zile calendaristice</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-clock text-brand"></i>6. Perioada de Păstrare
+            </h2>
+            <div class="space-y-3">
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="border border-gray-200 rounded-xl p-4 text-center">
+                        <i class="fas fa-user-circle text-brand text-2xl mb-2"></i>
+                        <h3 class="font-bold">Conturi active</h3>
+                        <p class="text-gray-600">Datele sunt păstrate atât timp cât contul este activ</p>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4 text-center">
+                        <i class="fas fa-user-times text-orange-500 text-2xl mb-2"></i>
+                        <h3 class="font-bold">Conturi inactive</h3>
+                        <p class="text-gray-600">Ștergere automată după 3 ani de inactivitate</p>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4 text-center">
+                        <i class="fas fa-file-invoice text-green-500 text-2xl mb-2"></i>
+                        <h3 class="font-bold">Date fiscale</h3>
+                        <p class="text-gray-600">Păstrare 5 ani conform legii fiscale</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-cookie-bite text-brand"></i>7. Cookie-uri și Tracking
+            </h2>
+            <div class="space-y-3">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+                        <h3 class="font-bold text-green-800 mb-2">✅ Cookie-uri esențiale</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-green-700 text-sm">
+                            <li><code>sessionid</code> — sesiunea utilizator</li>
+                            <li><code>csrftoken</code> — protecție CSRF</li>
+                            <li><code>messages</code> — notificări temporare</li>
+                        </ul>
+                        <p class="text-green-700 text-xs mt-2">Aceste cookie-uri sunt necesare pentru funcționarea platformei și nu necesită consimțământ.</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-800 mb-2">🚫 Ce NU folosim</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-gray-700 text-sm">
+                            <li>Google Analytics sau similar</li>
+                            <li>Facebook Pixel</li>
+                            <li>Cookie-uri de publicitate</li>
+                            <li>Tracking cross-site</li>
+                        </ul>
+                        <p class="text-gray-600 text-xs mt-2">Nu folosim instrumente de tracking extern pentru a-ți respecta confidențialitatea.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-lock text-brand"></i>8. Măsuri de Securitate
+            </h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="font-bold text-gray-800 mb-2">🔐 Protecție tehnică:</h3>
+                    <ul class="list-disc pl-6 space-y-1 text-sm">
+                        <li>Conexiuni HTTPS cu certificat SSL</li>
+                        <li>Parole criptate cu algoritm SHA-256</li>
+                        <li>Protecție CSRF și XSS</li>
+                        <li>Backup-uri criptate zilnice</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-800 mb-2">👥 Protecție organizatorică:</h3>
+                    <ul class="list-disc pl-6 space-y-1 text-sm">
+                        <li>Acces restricționat la date sensibile</li>
+                        <li>Loguri de auditare acces</li>
+                        <li>Proceduri de răspuns la incidente</li>
+                        <li>Actualizări regulare de securitate</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-exclamation-triangle text-brand"></i>9. Încălcări de Securitate
+            </h2>
+            <div class="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                <p class="text-orange-800">În cazul unei încălcări de securitate care poate afecta drepturile tale, vei fi notificat în termen de <strong>72 de ore</strong> prin email și prin notificare pe platformă, conform cerințelor GDPR.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-edit text-brand"></i>10. Modificări ale Politicii
+            </h2>
+            <div class="space-y-3">
+                <p>Această politică poate fi modificată pentru a reflecta schimbări legislative sau îmbunătățiri ale serviciilor.</p>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <h3 class="font-bold text-blue-800 mb-2">📢 Modalități de notificare:</h3>
+                    <ul class="list-disc pl-5 text-blue-700 text-sm space-y-1">
+                        <li>Email către toți utilizatorii înregistrați</li>
+                        <li>Notificare prin sistemul intern al platformei</li>
+                        <li>Anunț vizibil pe pagina principală</li>
+                        <li>Actualizarea datei în footer</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-phone text-brand"></i>11. Contact și Reclamații
+            </h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="border border-gray-200 rounded-xl p-4">
+                    <h3 class="font-bold text-gray-800 mb-2">📧 Contact direct</h3>
+                    <ul class="text-sm space-y-1">
+                        <li><strong>Email DPO:</strong> contact@bursavoiajorilor.ro</li>
+                        <li><strong>Răspuns:</strong> maxim 30 zile</li>
+                        <li><strong>Notificări interne:</strong> Sistem platformă</li>
+                    </ul>
+                </div>
+                <div class="border border-gray-200 rounded-xl p-4">
+                    <h3 class="font-bold text-gray-800 mb-2">🏛️ Autoritate de supraveghere</h3>
+                    <p class="text-sm">Dacă nu ești mulțumit de răspunsul nostru, poți depune o plângere la <strong>ANSPDCP</strong> (Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal).</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="border-t border-gray-200 pt-6 text-center">
+            <p class="text-xs text-gray-500">
+                <i class="fas fa-clock text-gray-400 mr-1"></i>
+                Ultima actualizare: 21 aprilie 2026 | Versiunea 2.0 GDPR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">
+                Această politică este conformă cu Regulamentul (UE) 2016/679 (GDPR) și Legea nr. 190/2018
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

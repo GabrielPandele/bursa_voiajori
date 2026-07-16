@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold text-gray-800 mb-2">Dashboard</h1>
+
+<!-- Status aprobare -->
+{% if not user.is_approved %}
+<div class="bg-yellow-100 text-yellow-800 p-4 rounded-lg mb-6">
+    <strong>Contul tău este în curs de verificare.</strong> Vei putea licita după ce administratorul aprobă contul.
+</div>
+{% endif %}
+
+<p class="text-gray-600 mb-6">
+    Bine ai venit, <strong>{{ user.first_name|default:user.username }}</strong>!
+    Rol: <span class="font-medium text-brand">{{ user.get_role_display }}</span>
+    – Status: <span class="font-medium {% if user.is_approved %}text-green-600{% else %}text-yellow-600{% endif %}">
+        {{ user.get_approval_status_display }}
+    </span>
+</p>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- Ofertele mele -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+        <h2 class="text-lg font-semibold text-gray-800 mb-3">Ofertele mele recente</h2>
+        {% if oferte_active %}
+            <ul class="space-y-2">
+            {% for oferta in oferte_active %}
+                <li class="flex justify-between text-sm">
+                    <a href="{% url 'licitatii:detalii' oferta.licitatie.pk %}" class="text-brand hover:underline">
+                        Licitație #{{ oferta.licitatie.pk }}
+                    </a>
+                    <span class="font-medium">{{ oferta.suma }} RON</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-gray-400 text-sm">Nu ai plasat oferte încă.</p>
+        {% endif %}
+    </div>
+
+    <!-- Watchlist -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+        <h2 class="text-lg font-semibold text-gray-800 mb-3">Licitații urmărite</h2>
+        {% if watchlist %}
+            <ul class="space-y-2">
+            {% for item in watchlist %}
+                <li class="text-sm">
+                    <a href="{% url 'licitatii:detalii' item.licitatie.pk %}" class="text-brand hover:underline">
+                        {{ item.licitatie.porumbel.serie_inel }} – {{ item.licitatie.pret_curent }} RON
+                    </a>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-gray-400 text-sm">Nu urmărești nicio licitație.</p>
+        {% endif %}
+    </div>
+
+    {% if user.is_vanzator %}
+    <!-- Licitații proprii (doar vânzători) -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:col-span-2">
+        <h2 class="text-lg font-semibold text-gray-800 mb-3">Licitațiile mele</h2>
+        {% if licitatii_proprii %}
+            <ul class="space-y-2">
+            {% for lic in licitatii_proprii %}
+                <li class="flex justify-between text-sm">
+                    <a href="{% url 'licitatii:detalii' lic.pk %}" class="text-brand hover:underline">
+                        {{ lic.porumbel.serie_inel }} – {{ lic.get_status_display }}
+                    </a>
+                    <span class="font-medium">{{ lic.pret_curent }} RON</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-gray-400 text-sm">Nu ai creat licitații încă.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Licitații câștigate -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:col-span-2">
+        <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+            Licitații câștigate
+        </h2>
+        {% if licitatii_castigate %}
+            <ul class="space-y-2">
+            {% for lic in licitatii_castigate %}
+                <li class="flex justify-between items-center text-sm bg-green-50 rounded-lg p-3">
+                    <div>
+                        <a href="{% url 'licitatii:detalii' lic.pk %}" class="text-brand hover:underline font-medium">
+                            {{ lic.porumbel.serie_inel }}{% if lic.porumbel.nume %} – {{ lic.porumbel.nume }}{% endif %}
+                        </a>
+                        <p class="text-xs text-gray-500 mt-0.5">Vânzător: {{ lic.vanzator.username }} · {{ lic.end_time|date:"d.m.Y" }}</p>
+                    </div>
+                    <span class="font-bold text-green-700">{{ lic.pret_curent }} RON</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-gray-400 text-sm">Nu ai câștigat nicio licitație încă.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<div class="mt-6">
+    <a href="{% url 'accounts:profile' %}" class="text-brand hover:underline text-sm">Editează profilul →</a>
+</div>
+{% endblock %}

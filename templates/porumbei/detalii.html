@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}{{ porumbel.serie_inel }} – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+
+    <!-- Breadcrumb + Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+            <a href="{% url 'accounts:dashboard' %}" class="text-brand hover:text-brand-dark text-sm inline-flex items-center gap-1 mb-2"><i class="fas fa-arrow-left text-xs"></i> Dashboard</a>
+            <h1 class="text-2xl sm:text-3xl font-black text-gray-900 flex items-center gap-3">
+                <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0"><i class="fas fa-dove text-brand"></i></div>
+                {{ porumbel.serie_inel }}{% if porumbel.nume %} – {{ porumbel.nume }}{% endif %}
+            </h1>
+            <p class="text-gray-500 mt-1 text-sm">{{ porumbel.get_sex_display }} · {{ porumbel.culoare }} · {{ porumbel.an_nastere }}</p>
+        </div>
+        {% if user == porumbel.proprietar %}
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'porumbei:adauga_document' porumbel.pk %}"
+               class="bg-brand hover:bg-brand-dark text-white px-5 py-2.5 rounded-xl text-sm font-bold transition shadow-lg shadow-brand/20 inline-flex items-center gap-2 self-start">
+                <i class="fas fa-plus-circle"></i> Adaugă document
+            </a>
+            <a href="{% url 'porumbei:editeaza' porumbel.pk %}"
+               class="bg-white border border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold transition hover:border-brand hover:text-brand">
+               <i class="fas fa-edit"></i> Editează porumbel
+            </a>
+            <form method="post" action="{% url 'porumbei:sterge' porumbel.pk %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Sigur dorești să ștergi acest porumbel?');"
+                        class="bg-red-50 border border-red-200 text-red-600 px-5 py-2.5 rounded-xl text-sm font-bold transition hover:bg-red-100">
+                    <i class="fas fa-trash-alt"></i> Șterge porumbel
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Coloana stângă -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Galerie -->
+            {% if porumbel.imagini.exists %}
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+                <div class="h-80 bg-gray-50 flex items-center justify-center">
+                    <img src="{{ porumbel.imagini.first.imagine.url }}" class="max-h-full object-contain" id="main-img">
+                </div>
+                {% if porumbel.imagini.count > 1 %}
+                <div class="flex gap-2 p-3 overflow-x-auto bg-gray-50 border-t">
+                    {% for img in porumbel.imagini.all %}
+                    <img src="{{ img.imagine.url }}" class="w-16 h-16 object-cover rounded-lg cursor-pointer border-2 {% if forloop.first %}border-brand{% else %}border-transparent hover:border-gray-300{% endif %} transition"
+                         onclick="document.getElementById('main-img').src=this.src; this.parentElement.querySelectorAll('img').forEach(i=>i.classList.replace('border-brand','border-transparent')); this.classList.replace('border-transparent','border-brand');"
+                         loading="lazy">
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Fișă tehnică -->
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+                <h2 class="text-lg font-black text-gray-900 mb-5 flex items-center gap-2">
+                    <i class="fas fa-clipboard-list text-brand"></i> Fișă Tehnică
+                </h2>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-ring text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Serie inel</span><strong class="text-gray-800">{{ porumbel.serie_inel }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-venus-mars text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Sex</span><strong class="text-gray-800">{{ porumbel.get_sex_display }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-calendar text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">An</span><strong class="text-gray-800">{{ porumbel.an_nastere }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-palette text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Culoare</span><strong class="text-gray-800">{{ porumbel.culoare }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-user text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Crescător</span><strong class="text-gray-800">{{ porumbel.crescator|default:"–" }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-dna text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Linie</span><strong class="text-gray-800">{{ porumbel.linie_genealogica|default:"–" }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                        <i class="fas fa-mars text-blue-500 w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Tată</span><strong class="text-gray-800">{{ porumbel.tata_serie|default:"–" }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-pink-50 rounded-xl border border-pink-100">
+                        <i class="fas fa-venus text-pink-500 w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Mamă</span><strong class="text-gray-800">{{ porumbel.mama_serie|default:"–" }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-store text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Proprietar</span><strong class="text-brand">{{ porumbel.proprietar.username }}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <i class="fas fa-syringe text-brand w-5 text-center"></i>
+                        <div><span class="text-gray-400 text-xs block">Vaccinat</span>
+                            {% if porumbel.vaccinat_paramixoviroza %}
+                                <strong class="text-green-600"><i class="fas fa-check-circle mr-1"></i>Da</strong>
+                            {% else %}
+                                <strong class="text-red-600"><i class="fas fa-times-circle mr-1"></i>Nu</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if porumbel.descriere_performante %}
+                <div class="mt-5 p-4 bg-green-50 rounded-xl border border-green-100">
+                    <h3 class="text-sm font-bold text-green-800 mb-1"><i class="fas fa-trophy mr-1"></i> Performanțe</h3>
+                    <p class="text-sm text-green-700">{{ porumbel.descriere_performante }}</p>
+                </div>
+                {% endif %}
+
+                {% if porumbel.detalii_sanatate %}
+                <div class="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <h3 class="text-sm font-bold text-blue-800 mb-1"><i class="fas fa-heartbeat mr-1"></i> Sănătate</h3>
+                    <p class="text-sm text-blue-700">{{ porumbel.detalii_sanatate }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Coloana dreaptă -->
+        <div class="space-y-6">
+            <!-- Documente -->
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+                <h2 class="text-base font-black text-gray-900 mb-4 flex items-center gap-2">
+                    <i class="fas fa-file-alt text-brand"></i> Documente
+                </h2>
+
+                {% if porumbel.documente.exists %}
+                <div class="space-y-2.5">
+                    {% for doc in porumbel.documente.all %}
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-gray-50 hover:bg-green-50 transition group">
+                        <div class="flex-shrink-0 mt-0.5">
+                            {% if doc.is_pdf %}
+                            <div class="w-9 h-9 bg-red-100 text-red-600 rounded-lg flex items-center justify-center"><i class="fas fa-file-pdf"></i></div>
+                            {% elif doc.is_image %}
+                            <div class="w-9 h-9 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center"><i class="fas fa-file-image"></i></div>
+                            {% else %}
+                            <div class="w-9 h-9 bg-gray-200 text-gray-500 rounded-lg flex items-center justify-center"><i class="fas fa-file"></i></div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <a href="{{ doc.fisier.url }}" target="_blank" class="text-sm font-semibold text-gray-800 hover:text-brand truncate block">{{ doc.titlu }}</a>
+                            <p class="text-xs text-gray-400 mt-0.5">{{ doc.get_tip_display }} · {{ doc.uploaded_at|date:"d.m.Y" }}</p>
+                        </div>
+                        {% if user == porumbel.proprietar %}
+                        <form method="post" action="{% url 'porumbei:sterge_document' porumbel.pk doc.pk %}" class="flex-shrink-0 opacity-0 group-hover:opacity-100 transition">
+                            {% csrf_token %}
+                            <button type="submit" class="text-gray-400 hover:text-red-500 p-1" title="Șterge" onclick="return confirm('Sigur dorești să ștergi acest document?')">
+                                <i class="fas fa-trash-alt text-sm"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-6">
+                    <i class="fas fa-folder-open text-gray-200 text-3xl mb-2"></i>
+                    <p class="text-gray-400 text-sm">Nu au fost încărcate documente.</p>
+                </div>
+                {% endif %}
+
+                {% if user == porumbel.proprietar %}
+                <a href="{% url 'porumbei:adauga_document' porumbel.pk %}"
+                   class="mt-4 block w-full text-center border-2 border-dashed border-gray-200 hover:border-brand text-gray-400 hover:text-brand rounded-xl py-3 text-sm font-bold transition">
+                    <i class="fas fa-plus mr-1"></i> Adaugă document
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Licitație activă -->
+            {% if porumbel.licitatie and porumbel.licitatie.is_active %}
+            <a href="{% url 'licitatii:detalii' porumbel.licitatie.pk %}"
+               class="block bg-green-50 border-2 border-green-200 rounded-2xl p-5 hover:bg-green-100 transition group">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs text-green-700 font-bold uppercase tracking-wider">Licitație activă</span>
+                </div>
+                <p class="text-2xl font-black text-brand">{{ porumbel.licitatie.pret_curent }} <span class="text-sm font-bold">RON</span></p>
+                <p class="text-xs text-gray-500 mt-1"><i class="fas fa-clock mr-1"></i>Se închide: {{ porumbel.licitatie.end_time|date:"d.m.Y H:i" }}</p>
+                <div class="mt-3 text-xs text-brand font-bold group-hover:underline"><i class="fas fa-arrow-right mr-1"></i>Vezi licitația</div>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

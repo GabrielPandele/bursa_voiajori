@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profil_user.username }} – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+
+    <!-- Header profil -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div class="w-20 h-20 rounded-full bg-brand text-white flex items-center justify-center text-3xl font-bold flex-shrink-0">
+                {{ profil_user.username|make_list|first|upper }}
+            </div>
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold text-gray-800">{{ profil_user.first_name|default:profil_user.username }} {{ profil_user.last_name }}</h1>
+                <div class="flex flex-wrap items-center gap-3 mt-1.5">
+                    <span class="inline-flex items-center gap-1 text-sm px-2.5 py-0.5 rounded-full font-medium
+                        {% if profil_user.is_vanzator %}bg-brand-light text-brand{% else %}bg-blue-50 text-blue-700{% endif %}">
+                        {% if profil_user.is_vanzator %}🕊️ Vânzător{% else %}🛒 Cumpărător{% endif %}
+                    </span>
+                    {% if profil_user.oras %}
+                    <span class="text-sm text-gray-500 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        {{ profil_user.oras }}{% if profil_user.judet %}, {{ profil_user.judet }}{% endif %}
+                    </span>
+                    {% endif %}
+                    {% if profil_user.nume_crescatorie %}
+                    <span class="text-sm text-gray-500">🏠 {{ profil_user.nume_crescatorie }}</span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-gray-400 mt-2">Membru din {{ profil_user.created_at|date:"F Y" }}</p>
+            </div>
+        </div>
+
+        <!-- Statistici -->
+        <div class="grid grid-cols-3 gap-4 mt-6 pt-5 border-t border-gray-100">
+            <div class="text-center">
+                <p class="text-2xl font-bold text-gray-800">{{ stats.porumbei }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">Porumbei</p>
+            </div>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-gray-800">{{ stats.licitatii_active }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">Licitații active</p>
+            </div>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-gray-800">{{ stats.total_licitatii }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">Total licitații</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Licitații active -->
+    {% if licitatii_active %}
+    <div class="mb-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            Licitații active
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for lic in licitatii_active %}
+            <a href="{% url 'licitatii:detalii' lic.pk %}" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden card-hover block">
+                <div class="h-40 bg-gray-100 flex items-center justify-center">
+                    {% if lic.porumbel.imagini.first %}
+                        <img src="{{ lic.porumbel.imagini.first.imagine.url }}" class="max-h-40 object-contain" loading="lazy">
+                    {% else %}
+                        <span class="text-gray-300 text-4xl">🕊️</span>
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    <p class="font-semibold text-gray-800 text-sm">{{ lic.porumbel.serie_inel }}</p>
+                    <p class="text-brand font-bold mt-1">{{ lic.pret_curent }} RON</p>
+                    <p class="text-xs text-gray-400 mt-1">Se termină: {{ lic.end_time|date:"d.m.Y H:i" }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Porumbei -->
+    {% if porumbei %}
+    <div class="mb-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-3">🕊️ Porumbei</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for p in porumbei %}
+            <a href="{% url 'porumbei:detalii' p.pk %}" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden card-hover block">
+                <div class="h-36 bg-gray-100 flex items-center justify-center">
+                    {% if p.imagini.first %}
+                        <img src="{{ p.imagini.first.imagine.url }}" class="max-h-36 object-contain" loading="lazy">
+                    {% else %}
+                        <span class="text-gray-300 text-3xl">🕊️</span>
+                    {% endif %}
+                </div>
+                <div class="p-3">
+                    <p class="font-semibold text-gray-800 text-sm">{{ p.serie_inel }}</p>
+                    <p class="text-xs text-gray-500">{{ p.get_sex_display }} · {{ p.culoare }} · {{ p.an_nastere }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Licitații finalizate -->
+    {% if licitatii_finalizate %}
+    <div>
+        <h2 class="text-lg font-bold text-gray-800 mb-3">Istoric licitații</h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50">
+                    <tr class="text-left text-gray-500">
+                        <th class="px-4 py-3">Porumbel</th>
+                        <th class="px-4 py-3">Preț final</th>
+                        <th class="px-4 py-3">Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for lic in licitatii_finalizate %}
+                    <tr class="border-t border-gray-100 hover:bg-gray-50">
+                        <td class="px-4 py-3">
+                            <a href="{% url 'licitatii:detalii' lic.pk %}" class="text-brand hover:underline font-medium">{{ lic.porumbel.serie_inel }}</a>
+                        </td>
+                        <td class="px-4 py-3 font-medium">{{ lic.pret_curent }} RON</td>
+                        <td class="px-4 py-3 text-gray-400">{{ lic.end_time|date:"d.m.Y" }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not licitatii_active and not porumbei and not licitatii_finalizate %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
+        <p class="text-gray-400">Acest utilizator nu are încă activitate pe platformă.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

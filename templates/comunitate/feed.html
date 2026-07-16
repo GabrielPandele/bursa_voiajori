@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Comunitate – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+
+    <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- Feed principal -->
+        <div class="flex-1 space-y-4">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl sm:text-3xl font-black text-gray-900 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users text-brand text-lg"></i>
+                    </div>
+                    Comunitate
+                </h1>
+                
+                <!-- Link către utilizatori -->
+                <a href="{% url 'comunitate:utilizatori' %}" 
+                   class="hidden sm:flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition">
+                    <i class="fas fa-address-book text-brand"></i>
+                    Vezi utilizatorii
+                </a>
+            </div>
+            
+            <!-- Link mobile pentru utilizatori -->
+            <div class="sm:hidden mb-4">
+                <a href="{% url 'comunitate:utilizatori' %}" 
+                   class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition">
+                    <i class="fas fa-address-book text-brand"></i>
+                    Vezi toți utilizatorii platformei
+                </a>
+            </div>
+
+            <!-- Anunțuri fixate -->
+            {% for anunt in anunturi_fixate %}
+            <div class="bg-gradient-to-r from-green-50 to-white rounded-2xl shadow-md border-2 border-green-200 overflow-hidden">
+                <div class="px-5 pt-4 pb-1 flex items-center gap-2">
+                    <span class="text-xs bg-brand text-white px-2.5 py-0.5 rounded-full font-bold"><i class="fas fa-thumbtack mr-1"></i>Fixat</span>
+                    <span class="text-xs text-gray-400">{{ anunt.get_categorie_display }}</span>
+                </div>
+                <div class="px-5 pb-4">
+                    <h2 class="text-lg font-black text-gray-900 mt-1">{{ anunt.titlu }}</h2>
+                    {% if anunt.imagine %}
+                    <div class="mt-3 rounded-xl overflow-hidden bg-gray-100">
+                        <img src="{{ anunt.imagine.url }}" alt="{{ anunt.titlu }}" class="w-full max-h-80 object-cover" loading="lazy">
+                    </div>
+                    {% endif %}
+                    <p class="text-gray-700 mt-2 whitespace-pre-line text-sm leading-relaxed">{{ anunt.continut }}</p>
+                    <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                        {% if anunt.autor %}
+                        <span class="font-semibold text-gray-500">{{ anunt.autor.username }}</span>
+                        <span>·</span>
+                        {% endif %}
+                        <span>{{ anunt.created_at|timesince }} în urmă</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Feed items -->
+            {% for item in page %}
+
+                {% if item.feed_type == 'anunt' %}
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-5 pt-4 pb-1 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center text-sm font-bold">
+                            {% if item.autor %}{{ item.autor.username|make_list|first|upper }}{% else %}A{% endif %}
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-800">{% if item.autor %}{{ item.autor.username }}{% else %}Administrator{% endif %}</p>
+                            <p class="text-xs text-gray-400">{{ item.created_at|timesince }} în urmă · {{ item.get_categorie_display }}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-4">
+                        <h3 class="text-base font-bold text-gray-900 mt-2">{{ item.titlu }}</h3>
+                        {% if item.imagine %}
+                        <div class="mt-3 rounded-xl overflow-hidden bg-gray-100">
+                            <img src="{{ item.imagine.url }}" alt="{{ item.titlu }}" class="w-full max-h-96 object-cover" loading="lazy">
+                        </div>
+                        {% endif %}
+                        <p class="text-gray-700 mt-2 whitespace-pre-line text-sm leading-relaxed">{{ item.continut }}</p>
+                    </div>
+                </div>
+
+                {% elif item.feed_type == 'licitatie_noua' %}
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-5 pt-4 pb-1 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><i class="fas fa-bell text-sm"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-800">
+                                <a href="{% url 'accounts:profil_public' item.vanzator.username %}" class="font-bold text-brand hover:underline">{{ item.vanzator.username }}</a>
+                                a deschis o licitație
+                            </p>
+                            <p class="text-xs text-gray-400">{{ item.start_time|timesince }} în urmă</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'licitatii:detalii' item.pk %}" class="block group">
+                        <div class="px-5 pb-4">
+                            <div class="mt-2 flex items-start gap-4 p-3 bg-gray-50 rounded-xl group-hover:bg-green-50 transition">
+                                <div class="w-20 h-20 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                    {% if item.porumbel.imagini.first %}
+                                        <img src="{{ item.porumbel.imagini.first.imagine.url }}" class="w-full h-full object-cover" loading="lazy">
+                                    {% else %}
+                                        <i class="fas fa-dove text-gray-300 text-xl"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-bold text-gray-800 text-sm">{{ item.porumbel.serie_inel }}</p>
+                                    {% if item.porumbel.nume %}
+                                    <p class="text-xs text-gray-500">{{ item.porumbel.nume }}</p>
+                                    {% endif %}
+                                    <div class="flex items-center gap-3 mt-2">
+                                        <span class="text-brand font-black">{{ item.pret_curent }} RON</span>
+                                        {% if item.is_active %}
+                                        <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1"><span class="w-1 h-1 bg-green-500 rounded-full"></span>Activă</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                {% elif item.feed_type == 'licitatie_finalizata' %}
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-5 pt-4 pb-1 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center"><i class="fas fa-trophy text-sm"></i></div>
+                        <div>
+                            <p class="text-sm text-gray-800">
+                                Licitație finalizată — <strong class="text-brand">{{ item.pret_curent }} RON</strong>
+                            </p>
+                            <p class="text-xs text-gray-400">{{ item.end_time|timesince }} în urmă</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'licitatii:detalii' item.pk %}" class="block group">
+                        <div class="px-5 pb-4">
+                            <div class="mt-2 flex items-start gap-4 p-3 bg-gray-50 rounded-xl group-hover:bg-green-50 transition">
+                                <div class="w-20 h-20 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                    {% if item.porumbel.imagini.first %}
+                                        <img src="{{ item.porumbel.imagini.first.imagine.url }}" class="w-full h-full object-cover" loading="lazy">
+                                    {% else %}
+                                        <i class="fas fa-dove text-gray-300 text-xl"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-bold text-gray-800 text-sm">{{ item.porumbel.serie_inel }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">
+                                        Vânzător: {{ item.vanzator.username }}
+                                        {% if item.castigator %} · Câștigător: {{ item.castigator.username }}{% endif %}
+                                    </p>
+                                    <div class="mt-2">
+                                        <span class="text-brand font-black">{{ item.pret_curent }} RON</span>
+                                        <span class="text-[10px] bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-bold ml-2">Finalizată</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+
+            {% empty %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">
+                <div class="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-dove text-gray-200 text-2xl"></i>
+                </div>
+                <p class="text-gray-500 font-medium">Încă nu există activitate în comunitate. Revino curând!</p>
+            </div>
+            {% endfor %}
+
+            <!-- Paginare -->
+            {% if page.has_other_pages %}
+            <div class="flex items-center justify-center gap-2 pt-4">
+                {% if page.has_previous %}
+                <a href="?pagina={{ page.previous_page_number }}" class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-brand hover:text-brand transition font-medium">← Mai noi</a>
+                {% endif %}
+                <span class="text-sm text-gray-400">Pagina {{ page.number }} din {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}
+                <a href="?pagina={{ page.next_page_number }}" class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:border-brand hover:text-brand transition font-medium">Mai vechi →</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:w-72 space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <h3 class="font-black text-gray-900 text-sm mb-3 flex items-center gap-2"><i class="fas fa-chart-bar text-brand text-xs"></i> Statistici platformă</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">Licitații active</span>
+                        <span class="font-black text-brand bg-green-50 px-2.5 py-0.5 rounded-lg text-sm">{{ stats.licitatii_active }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">Finalizate luna aceasta</span>
+                        <span class="font-black text-gray-900 bg-gray-50 px-2.5 py-0.5 rounded-lg text-sm">{{ stats.finalizate_luna }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+                {% if user.can_sell %}
+                <a href="{% url 'licitatii:creeaza' %}" class="block bg-brand hover:bg-brand-dark text-white rounded-2xl p-5 text-center transition shadow-lg shadow-brand/20">
+                    <i class="fas fa-plus-circle text-xl mb-1"></i>
+                    <span class="block font-black text-sm">Creează licitație</span>
+                    <p class="text-xs text-green-200 mt-1">Vinde un porumbel comunității</p>
+                </a>
+                {% endif %}
+            {% else %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 text-center">
+                <i class="fas fa-user-plus text-green-200 text-2xl mb-2"></i>
+                <p class="text-sm text-gray-600 font-medium mb-3">Alătură-te comunității columbofile!</p>
+                <a href="{% url 'accounts:register' %}" class="block bg-brand hover:bg-brand-dark text-white py-2.5 rounded-xl font-bold transition text-sm">Creează cont gratuit</a>
+            </div>
+            {% endif %}
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <h3 class="font-black text-gray-900 text-sm mb-3"><i class="fas fa-link text-brand text-xs mr-1"></i> Link-uri rapide</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="{% url 'licitatii:lista' %}" class="text-gray-600 hover:text-brand transition flex items-center gap-2 font-medium"><i class="fas fa-gavel text-gray-400 text-xs w-4"></i>Toate licitațiile</a></li>
+                    <li><a href="{% url 'home' %}" class="text-gray-600 hover:text-brand transition flex items-center gap-2 font-medium"><i class="fas fa-home text-gray-400 text-xs w-4"></i>Pagina principală</a></li>
+                    <li><a href="{% url 'termeni' %}" class="text-gray-600 hover:text-brand transition flex items-center gap-2 font-medium"><i class="fas fa-file-contract text-gray-400 text-xs w-4"></i>Termeni și condiții</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

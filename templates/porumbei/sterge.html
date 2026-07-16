@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Șterge Porumbel – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-12">
+    <div class="bg-white rounded-3xl shadow-md border border-gray-100 p-10 text-center">
+        <div class="mb-6">
+            <h1 class="text-3xl font-black text-gray-900">Șterge porumbel</h1>
+            <p class="text-gray-500 mt-3">Ești pe cale să ștergi definitiv porumbelul <strong>{{ porumbel.serie_inel }}</strong>.</p>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-3xl p-6 mb-8">
+            <p class="text-red-700 text-lg font-semibold">Această acțiune nu poate fi anulată.</p>
+            <p class="text-red-500 mt-2">Toate imaginile și documentele asociate vor fi de asemenea eliminate.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-2xl font-bold transition">Șterge definitiv</button>
+                <a href="{% url 'porumbei:detalii' porumbel.pk %}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-3 rounded-2xl font-bold transition">Anulează</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

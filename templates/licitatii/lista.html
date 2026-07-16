@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Catalog de Porumbei – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 flex items-center gap-3">
+            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-dove text-brand text-lg"></i>
+            </div>
+            Catalog de Porumbei
+        </h1>
+        <p class="text-gray-500 text-sm mt-1">Explorează și licitează la cei mai buni porumbei voiajori</p>
+    </div>
+    <form method="get" class="flex items-center gap-2">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <div class="relative">
+            <input type="text" name="q" value="{{ q }}" placeholder="Caută serie, nume, culoare..."
+                   class="pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand w-64 bg-white shadow-sm">
+            <i class="fas fa-search text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
+        </div>
+        <button type="submit" class="bg-brand hover:bg-brand-dark text-white px-5 py-2.5 rounded-xl text-sm font-bold transition shadow-sm"><i class="fas fa-search mr-1"></i> Caută</button>
+    </form>
+</div>
+
+<div class="flex flex-col lg:flex-row gap-6">
+    <!-- Sidebar Filters -->
+    <aside class="lg:w-64 flex-shrink-0">
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sticky top-24">
+            <h3 class="font-bold text-gray-900 text-sm mb-4 flex items-center gap-2"><i class="fas fa-filter text-brand text-xs"></i> Filtre</h3>
+
+            <!-- Status -->
+            <div class="mb-5">
+                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Status</label>
+                <div class="space-y-1.5">
+                    <a href="?status=activa{% if q %}&q={{ q }}{% endif %}&sort={{ sort }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition {% if status_filter == 'activa' %}bg-green-50 text-green-700 border border-green-200{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                        <span class="w-2 h-2 rounded-full {% if status_filter == 'activa' %}bg-green-500{% else %}bg-gray-300{% endif %}"></span> Active
+                    </a>
+                    <a href="?status=finalizata{% if q %}&q={{ q }}{% endif %}&sort={{ sort }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition {% if status_filter == 'finalizata' %}bg-green-50 text-green-700 border border-green-200{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                        <span class="w-2 h-2 rounded-full {% if status_filter == 'finalizata' %}bg-green-500{% else %}bg-gray-300{% endif %}"></span> Finalizate
+                    </a>
+                    <a href="?status=toate{% if q %}&q={{ q }}{% endif %}&sort={{ sort }}"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition {% if status_filter == 'toate' %}bg-green-50 text-green-700 border border-green-200{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                        <span class="w-2 h-2 rounded-full {% if status_filter == 'toate' %}bg-green-500{% else %}bg-gray-300{% endif %}"></span> Toate
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sortare -->
+            <div class="mb-5">
+                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Sortează după</label>
+                <div class="space-y-1.5">
+                    <a href="?status={{ status_filter }}{% if q %}&q={{ q }}{% endif %}&sort=-end"
+                       class="block px-3 py-2 rounded-lg text-sm font-medium transition {% if sort == '-end' %}bg-green-50 text-green-700{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                        <i class="fas fa-clock mr-2 text-xs"></i> Cele mai noi
+                    </a>
+                    <a href="?status={{ status_filter }}{% if q %}&q={{ q }}{% endif %}&sort=-pret"
+                       class="block px-3 py-2 rounded-lg text-sm font-medium transition {% if sort == '-pret' %}bg-green-50 text-green-700{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                        <i class="fas fa-sort-amount-down mr-2 text-xs"></i> Preț descrescător
+                    </a>
+                    <a href="?status={{ status_filter }}{% if q %}&q={{ q }}{% endif %}&sort=pret"
+                       class="block px-3 py-2 rounded-lg text-sm font-medium transition {% if sort == 'pret' %}bg-green-50 text-green-700{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                        <i class="fas fa-sort-amount-up mr-2 text-xs"></i> Preț crescător
+                    </a>
+                </div>
+            </div>
+
+            {% if q %}
+            <a href="?status={{ status_filter }}&sort={{ sort }}" class="flex items-center gap-2 text-xs text-red-500 hover:text-red-700 font-medium">
+                <i class="fas fa-times-circle"></i> Șterge căutarea „{{ q }}"
+            </a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Main Grid -->
+    <div class="flex-1">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {% for licitatie in licitatii %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover group">
+                <div class="h-48 bg-gray-50 flex items-center justify-center relative overflow-hidden">
+                    {% if licitatie.porumbel.imagini.first %}
+                        <img src="{{ licitatie.porumbel.imagini.first.imagine.url }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                    {% else %}
+                        <i class="fas fa-dove text-gray-200 text-4xl"></i>
+                    {% endif %}
+                    <div class="absolute top-3 left-3 flex gap-2">
+                        {% if licitatie.status == 'activa' %}
+                            <span class="bg-green-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow flex items-center gap-1"><span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> Activă</span>
+                        {% elif licitatie.status == 'finalizata' %}
+                            <span class="bg-gray-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">Finalizată</span>
+                        {% endif %}
+                    </div>
+                    <div class="absolute top-3 right-3">
+                        <span class="bg-white/90 backdrop-blur text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm">{{ licitatie.porumbel.get_sex_display }}</span>
+                    </div>
+                    <!-- Price badge -->
+                    <div class="absolute bottom-3 right-3">
+                        <span class="bg-brand text-white text-sm font-black px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1">
+                            <i class="fas fa-heart text-red-300 text-xs"></i> {{ licitatie.pret_curent }} EUR
+                        </span>
+                    </div>
+                </div>
+                <div class="p-5">
+                    <h3 class="font-bold text-gray-900 text-base">{{ licitatie.porumbel.serie_inel }}{% if licitatie.porumbel.nume %} – {{ licitatie.porumbel.nume }}{% endif %}</h3>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-gray-500">
+                        <span><i class="fas fa-palette mr-1 text-gray-400"></i>{{ licitatie.porumbel.culoare }}</span>
+                        <span><i class="fas fa-calendar mr-1 text-gray-400"></i>{{ licitatie.porumbel.an_nastere }}</span>
+                        <span><i class="fas fa-user mr-1 text-gray-400"></i>{{ licitatie.vanzator.username }}</span>
+                    </div>
+
+                    {% if licitatie.status == 'activa' %}
+                    <div class="mt-3 countdown-mini flex items-center gap-1.5 text-xs text-gray-500" data-end="{{ licitatie.end_time|date:'c' }}">
+                        <i class="fas fa-hourglass-half text-brand text-[10px]"></i>
+                        <span class="cd-text font-semibold">--:--:--</span>
+                    </div>
+                    {% else %}
+                    <p class="mt-3 text-xs text-gray-400"><i class="fas fa-check-circle mr-1"></i>Încheiată: {{ licitatie.end_time|date:"d.m.Y H:i" }}</p>
+                    {% endif %}
+
+                    {% if licitatie.status == 'finalizata' and licitatie.castigator %}
+                    <p class="mt-1 text-xs text-green-600 font-medium"><i class="fas fa-trophy mr-1"></i>Câștigător: {{ licitatie.castigator.username }}</p>
+                    {% endif %}
+
+                    <a href="{% url 'licitatii:detalii' licitatie.pk %}"
+                       class="mt-4 w-full inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark text-white py-2.5 rounded-xl text-sm font-bold transition">
+                        {% if licitatie.status == 'activa' %}<i class="fas fa-gavel text-xs"></i> Licitează acum{% else %}<i class="fas fa-eye text-xs"></i> Detalii{% endif %}
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-16 bg-white rounded-2xl border border-gray-100">
+                <i class="fas fa-inbox text-gray-200 text-5xl mb-4"></i>
+                <p class="text-gray-500 font-medium">
+                    {% if q %}Nu s-au găsit licitații pentru „{{ q }}"{% else %}Nu sunt licitații momentan{% endif %}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Paginare -->
+        {% if licitatii.has_other_pages %}
+        <nav class="mt-8 flex justify-center">
+            <div class="flex items-center gap-1">
+                {% if licitatii.has_previous %}
+                <a href="?page={{ licitatii.previous_page_number }}&status={{ status_filter }}&sort={{ sort }}{% if q %}&q={{ q }}{% endif %}"
+                   class="px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition font-medium bg-white">← Anterior</a>
+                {% endif %}
+                {% for num in licitatii.paginator.page_range %}
+                    {% if licitatii.number == num %}
+                        <span class="px-4 py-2 rounded-xl bg-brand text-white text-sm font-bold">{{ num }}</span>
+                    {% elif num > licitatii.number|add:"-3" and num < licitatii.number|add:"3" %}
+                        <a href="?page={{ num }}&status={{ status_filter }}&sort={{ sort }}{% if q %}&q={{ q }}{% endif %}"
+                           class="px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition bg-white">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if licitatii.has_next %}
+                <a href="?page={{ licitatii.next_page_number }}&status={{ status_filter }}&sort={{ sort }}{% if q %}&q={{ q }}{% endif %}"
+                   class="px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition font-medium bg-white">Următor →</a>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+(function() {
+    function pad(n) { return n < 10 ? '0' + n : n; }
+    function tickAll() {
+        var now = Date.now();
+        document.querySelectorAll('.countdown-mini').forEach(function(el) {
+            var endTime = new Date(el.dataset.end).getTime();
+            var diff = Math.max(0, Math.floor((endTime - now) / 1000));
+            var txt = el.querySelector('.cd-text');
+            if (diff <= 0) { txt.textContent = 'Încheiată'; txt.classList.add('text-red-500'); return; }
+            var d = Math.floor(diff / 86400); diff %= 86400;
+            var h = Math.floor(diff / 3600); diff %= 3600;
+            var m = Math.floor(diff / 60); var s = diff % 60;
+            txt.textContent = d > 0 ? d + 'z ' + pad(h) + ':' + pad(m) + ':' + pad(s) : pad(h) + ':' + pad(m) + ':' + pad(s);
+            if (d === 0 && h === 0 && m < 5) { txt.classList.add('text-red-600','font-bold'); }
+        });
+        requestAnimationFrame(tickAll);
+    }
+    tickAll();
+})();
+</script>
+{% endblock %}

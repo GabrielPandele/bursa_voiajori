@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Licitație #{{ licitatie.pk }} – {{ licitatie.porumbel.serie_inel }}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <!-- Coloana stângă: Porumbel -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Galerie -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="h-80 bg-gray-100 flex items-center justify-center">
+                {% if licitatie.porumbel.imagini.first %}
+                    <img src="{{ licitatie.porumbel.imagini.first.imagine.url }}" class="max-h-80 object-contain">
+                {% else %}
+                    <span class="text-gray-400 text-2xl">🕊️ Fără imagine</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Fișă tehnică -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Fișă Tehnică</h2>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+                <div><span class="text-gray-500">Serie inel:</span> <strong>{{ licitatie.porumbel.serie_inel }}</strong></div>
+                <div><span class="text-gray-500">Sex:</span> <strong>{{ licitatie.porumbel.get_sex_display }}</strong></div>
+                <div><span class="text-gray-500">An:</span> <strong>{{ licitatie.porumbel.an_nastere }}</strong></div>
+                <div><span class="text-gray-500">Culoare:</span> <strong>{{ licitatie.porumbel.culoare }}</strong></div>
+                <div><span class="text-gray-500">Crescător:</span> <strong>{{ licitatie.porumbel.crescator|default:"–" }}</strong></div>
+                <div><span class="text-gray-500">Linie:</span> <strong>{{ licitatie.porumbel.linie_genealogica|default:"–" }}</strong></div>
+                <div><span class="text-gray-500">Tată:</span> <strong>{{ licitatie.porumbel.tata_serie|default:"–" }}</strong></div>
+                <div><span class="text-gray-500">Mamă:</span> <strong>{{ licitatie.porumbel.mama_serie|default:"–" }}</strong></div>
+                <div class="col-span-2"><span class="text-gray-500">Vaccinat:</span>
+                    {% if licitatie.porumbel.vaccinat_paramixoviroza %}
+                        <span class="text-green-600 font-medium">✓ Da</span>
+                    {% else %}
+                        <span class="text-red-600 font-medium">✗ Nu</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if licitatie.porumbel.descriere_performante %}
+            <div class="mt-4">
+                <h3 class="text-sm font-semibold text-gray-700 mb-1">Performanțe</h3>
+                <p class="text-sm text-gray-600">{{ licitatie.porumbel.descriere_performante }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Istoric oferte -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-3">Istoric oferte</h2>
+            {% if oferte %}
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b text-left text-gray-500">
+                        <th class="pb-2">Ofertant</th>
+                        <th class="pb-2">Sumă</th>
+                        <th class="pb-2">Data</th>
+                    </tr>
+                </thead>
+                <tbody id="oferte-tbody">
+                {% for oferta in oferte %}
+                    <tr class="border-b border-gray-100 {% if forloop.first %}bg-brand-light{% endif %}">
+                        <td class="py-2">
+                            {% if user == licitatie.vanzator and not licitatie.rezultate_aprobate %}
+                                <span class="text-gray-400 italic">Ofertant #{{ forloop.counter }}</span>
+                            {% else %}
+                                {{ oferta.bidder.username }}
+                            {% endif %}
+                        </td>
+                        <td class="py-2 font-medium">{{ oferta.suma }} RON</td>
+                        <td class="py-2 text-gray-400">{{ oferta.created_at|date:"d.m.Y H:i" }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            {% if user == licitatie.vanzator and not licitatie.rezultate_aprobate %}
+            <div class="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p class="text-xs text-yellow-800">
+                    <strong>🔒 Identitatea ofertanților este ascunsă</strong> până la aprobarea rezultatelor de către administrator (după plata comisionului).
+                </p>
+            </div>
+            {% endif %}
+
+            {% else %}
+                <p class="text-gray-400">Nu s-au plasat oferte încă.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Coloana dreaptă: Bidding panel -->
+    <div class="space-y-4">
+        <!-- Preț curent -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-center">
+            <p class="text-sm text-gray-500 mb-1">Preț curent</p>
+            <p id="pret-curent" class="text-3xl font-bold text-brand">{{ licitatie.pret_curent }} RON</p>
+
+            <div class="mt-3 text-sm text-gray-500">
+                <p>Vânzător: <a href="{% url 'accounts:profil_public' licitatie.vanzator.username %}" class="font-medium text-brand hover:underline">{{ licitatie.vanzator.username }}</a></p>
+                <p class="mt-1">
+                    Status:
+                    <span class="font-medium {% if licitatie.is_active %}text-green-600{% else %}text-gray-400{% endif %}">
+                        {{ licitatie.get_status_display }}
+                    </span>
+                </p>
+            </div>
+
+            {% if licitatie.is_active %}
+            <!-- Countdown Timer -->
+            <div class="mt-4 pt-4 border-t border-gray-100">
+                <p class="text-xs text-gray-400 uppercase tracking-wide mb-2">Timp rămas</p>
+                <div id="countdown" class="flex justify-center gap-2" data-end="{{ licitatie.end_time|date:'c' }}">
+                    <div class="bg-gray-50 rounded-lg px-3 py-2 min-w-[56px]">
+                        <div id="cd-days" class="text-xl font-bold text-gray-800">--</div>
+                        <div class="text-[10px] text-gray-400 uppercase">Zile</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg px-3 py-2 min-w-[56px]">
+                        <div id="cd-hours" class="text-xl font-bold text-gray-800">--</div>
+                        <div class="text-[10px] text-gray-400 uppercase">Ore</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg px-3 py-2 min-w-[56px]">
+                        <div id="cd-mins" class="text-xl font-bold text-gray-800">--</div>
+                        <div class="text-[10px] text-gray-400 uppercase">Min</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg px-3 py-2 min-w-[56px]">
+                        <div id="cd-secs" class="text-xl font-bold text-brand">--</div>
+                        <div class="text-[10px] text-gray-400 uppercase">Sec</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Formular bid -->
+        {% if licitatie.is_active %}
+            {% if user.is_authenticated and user.can_bid and user != licitatie.vanzator %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h3 class="font-semibold text-gray-800 mb-3">Plasează o ofertă</h3>
+                <p class="text-xs text-gray-500 mb-2">Pas minim: {{ pas_minim }} RON | Sumă minimă: {{ suma_minima }} RON</p>
+                <form method="post" action="{% url 'licitatii:bid' licitatie.pk %}">
+                    {% csrf_token %}
+                    <input type="number" name="suma" min="{{ suma_minima }}" step="{{ pas_minim }}"
+                           value="{{ suma_minima }}"
+                           class="w-full border border-gray-300 rounded-lg px-3 py-2 mb-3 focus:outline-none focus:ring-2 focus:ring-brand">
+                    <button type="submit"
+                            class="w-full bg-brand hover:bg-brand-dark text-white py-2.5 rounded-lg font-medium transition">
+                        Licitează
+                    </button>
+                </form>
+            </div>
+            {% elif not user.is_authenticated %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-center">
+                <div class="w-12 h-12 bg-brand-light rounded-full flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <p class="text-gray-800 font-medium mb-1">Vrei să licitezi?</p>
+                <p class="text-sm text-gray-500 mb-4">Creează un cont sau autentifică-te pentru a plasa o ofertă.</p>
+                <div class="flex flex-col gap-2">
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="w-full bg-brand hover:bg-brand-dark text-white py-2.5 rounded-lg font-medium transition text-center">
+                        Autentificare
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="w-full border border-brand text-brand hover:bg-brand-50 py-2.5 rounded-lg font-medium transition text-center">
+                        Creează cont gratuit
+                    </a>
+                </div>
+            </div>
+            {% elif user == licitatie.vanzator %}
+            <div class="bg-gray-50 rounded-xl p-6 text-center">
+                <p class="text-gray-500 text-sm">Aceasta este licitația ta. Nu poți licita la propriii porumbei.</p>
+            </div>
+            {% elif not user.can_bid %}
+            <div class="bg-yellow-50 rounded-xl p-6 text-center text-yellow-800">
+                Contul tău nu este încă aprobat pentru a licita.
+            </div>
+            {% endif %}
+        {% elif licitatie.status == 'finalizata' %}
+        <div class="bg-green-50 rounded-xl p-6 text-center">
+            <p class="text-green-800 font-medium">Licitație finalizată!</p>
+            {% if licitatie.castigator %}
+                {% if user == licitatie.vanzator and not licitatie.rezultate_aprobate %}
+                    <p class="text-sm text-yellow-700 mt-1">🔒 Câștigătorul va fi afișat după aprobarea rezultatelor.</p>
+                {% else %}
+                    <p class="text-sm text-green-700 mt-1">Câștigător: <strong>{{ licitatie.castigator.username }}</strong></p>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% elif licitatie.status == 'pending' %}
+        <div class="bg-yellow-50 rounded-xl p-6 text-center">
+            <p class="text-yellow-800 font-medium">⏳ Licitație în așteptarea aprobării</p>
+            <p class="text-sm text-yellow-700 mt-1">Licitația va deveni activă după aprobarea de către administrator.</p>
+        </div>
+        {% elif licitatie.status == 'anulata' %}
+        <div class="bg-red-50 rounded-xl p-6 text-center">
+            <p class="text-red-800 font-medium">Licitație anulată</p>
+        </div>
+        {% endif %}
+
+        <!-- Watchlist toggle -->
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'licitatii:watch' licitatie.pk %}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="w-full {% if is_watching %}bg-gray-200 text-gray-700{% else %}bg-white border border-brand text-brand{% endif %} py-2 rounded-lg text-sm font-medium hover:opacity-80 transition">
+                {% if is_watching %}★ Urmărit – Elimină{% else %}☆ Adaugă la urmărire{% endif %}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if licitatie.is_active %}
+<script>
+(function() {
+    // ── Countdown Timer ──────────────────────────────────
+    const el = document.getElementById('countdown');
+    if (!el) return;
+    let endTime = new Date(el.dataset.end).getTime();
+    const days = document.getElementById('cd-days');
+    const hours = document.getElementById('cd-hours');
+    const mins = document.getElementById('cd-mins');
+    const secs = document.getElementById('cd-secs');
+
+    function pad(n) { return n < 10 ? '0' + n : n; }
+
+    function tick() {
+        const now = Date.now();
+        let diff = Math.max(0, Math.floor((endTime - now) / 1000));
+
+        if (diff <= 0) {
+            days.textContent = '00';
+            hours.textContent = '00';
+            mins.textContent = '00';
+            secs.textContent = '00';
+            el.classList.add('opacity-50');
+            setTimeout(function() { location.reload(); }, 3000);
+            return;
+        }
+
+        const d = Math.floor(diff / 86400); diff %= 86400;
+        const h = Math.floor(diff / 3600);  diff %= 3600;
+        const m = Math.floor(diff / 60);
+        const s = diff % 60;
+
+        days.textContent = pad(d);
+        hours.textContent = pad(h);
+        mins.textContent = pad(m);
+        secs.textContent = pad(s);
+
+        if (d === 0 && h === 0 && m < 5) {
+            secs.parentElement.classList.add('bg-red-50');
+            secs.classList.replace('text-brand', 'text-red-600');
+            mins.parentElement.classList.add('bg-red-50');
+        }
+
+        requestAnimationFrame(tick);
+    }
+    tick();
+
+    // ── WebSocket: Licitație Live ─────────────────────────
+    const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const wsUrl = wsProto + '://' + location.host + '/ws/licitatie/{{ licitatie.pk }}/';
+    let ws = null;
+    let reconnectAttempts = 0;
+
+    function connectWS() {
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = function() {
+            reconnectAttempts = 0;
+            console.log('[WS] Licitație live conectat');
+        };
+
+        ws.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+
+            if (data.tip === 'oferta_noua') {
+                // Actualizează prețul cu animație
+                const pretEl = document.getElementById('pret-curent');
+                if (pretEl) {
+                    pretEl.textContent = parseFloat(data.pret_curent).toLocaleString('ro-RO') + ' RON';
+                    pretEl.classList.add('scale-110');
+                    pretEl.style.transition = 'transform 0.3s, color 0.3s';
+                    pretEl.style.color = '#059669';
+                    setTimeout(function() {
+                        pretEl.classList.remove('scale-110');
+                        pretEl.style.color = '';
+                    }, 1500);
+                }
+
+                // Adaugă oferta nouă în tabel
+                const tbody = document.getElementById('oferte-tbody');
+                if (tbody) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-gray-100 bg-green-50';
+                    const now = new Date();
+                    tr.innerHTML = '<td class="py-2"><span class="text-gray-500 italic">' + escHtml(data.bidder) + '</span></td>' +
+                        '<td class="py-2 font-medium">' + parseFloat(data.suma).toLocaleString('ro-RO') + ' RON</td>' +
+                        '<td class="py-2 text-gray-400">Acum</td>';
+                    // Inserează la început
+                    tbody.insertBefore(tr, tbody.firstChild);
+                    // Animație flash
+                    setTimeout(function() { tr.classList.replace('bg-green-50', 'bg-white'); }, 2000);
+                }
+
+                // Actualizează end_time (anti-sniping)
+                if (data.end_time) {
+                    endTime = new Date(data.end_time).getTime();
+                    el.dataset.end = data.end_time;
+                }
+
+                // Actualizează suma minimă din formular
+                const sumaInput = document.querySelector('input[name="suma"]');
+                if (sumaInput) {
+                    const pretCurent = parseFloat(data.pret_curent);
+                    let pasMinim = 50;
+                    if (pretCurent >= 1000) pasMinim = 200;
+                    else if (pretCurent >= 500) pasMinim = 100;
+                    const sumaMinima = pretCurent + pasMinim;
+                    sumaInput.min = sumaMinima;
+                    sumaInput.step = pasMinim;
+                    sumaInput.value = sumaMinima;
+                    // Actualizează textul
+                    const pasText = sumaInput.closest('div').querySelector('p');
+                    if (pasText) {
+                        pasText.textContent = 'Pas minim: ' + pasMinim + ' RON | Sumă minimă: ' + sumaMinima + ' RON';
+                    }
+                }
+
+                // Toast notificare
+                showToast('Ofertă nouă: ' + parseFloat(data.suma).toLocaleString('ro-RO') + ' RON');
+            }
+
+            if (data.tip === 'licitatie_finalizata') {
+                location.reload();
+            }
+
+            if (data.tip === 'anti_sniping') {
+                endTime = new Date(data.end_time).getTime();
+                el.dataset.end = data.end_time;
+                showToast('⏰ Anti-sniping: timp prelungit!');
+            }
+        };
+
+        ws.onclose = function(e) {
+            console.log('[WS] Deconectat, reconectare...');
+            reconnectAttempts++;
+            const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
+            setTimeout(connectWS, delay);
+        };
+
+        ws.onerror = function(err) {
+            console.error('[WS] Eroare:', err);
+            ws.close();
+        };
+    }
+
+    connectWS();
+
+    // ── Toast simplu ──────────────────────────────────────
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 bg-brand text-white px-6 py-3 rounded-xl shadow-lg z-50 animate-pulse';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    function escHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

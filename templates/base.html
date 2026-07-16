@@ -1,0 +1,431 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Bursa Voiajorilor – Platformă premium de licitații columbofile din România. Cumpără și vinde porumbei voiajori prin licitații sigure.{% endblock %}">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Bursa Voiajorilor">
+    <meta name="theme-color" content="#14532d">
+    <title>{% block title %}Bursa Voiajorilor{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand': '#166534',
+                        'brand-dark': '#14532d',
+                        'brand-darker': '#0f3d1f',
+                        'brand-light': '#dcfce7',
+                        'brand-50': '#f0fdf4',
+                        'brand-100': '#dcfce7',
+                        'brand-200': '#bbf7d0',
+                        'brand-600': '#16a34a',
+                        'brand-700': '#166534',
+                        'brand-800': '#14532d',
+                        'brand-900': '#0f3d1f',
+                        'navbar': '#1a3c2a',
+                        'navbar-dark': '#142e20',
+                    },
+                    fontFamily: {
+                        'heading': ['Inter', 'system-ui', 'sans-serif'],
+                        'body': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15); }
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 50%; width: 0; height: 2px; background: #22c55e; transition: all 0.3s ease; transform: translateX(-50%); border-radius: 2px; }
+        .nav-link:hover::after { width: 80%; }
+        .dropdown-menu { opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.2s ease; }
+        .dropdown-menu.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .glass-card { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); }
+        .premium-shadow { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.05); }
+        .premium-shadow-lg { box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 20px 40px -12px rgba(0,0,0,0.08); }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-navbar sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-[72px]">
+                <!-- Logo -->
+                <a href="{% url 'home' %}" class="flex items-center space-x-3 flex-shrink-0 group">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center group-hover:bg-white/20 transition">
+                        <img src="{% static 'images/bursavoiajorilor.png' %}" alt="Bursa Voiajorilor" class="h-7" onerror="this.parentElement.innerHTML='<span class=\'text-xl\'>🕊️</span>'">
+                    </div>
+                    <div class="hidden sm:block">
+                        <span class="text-white font-bold text-base tracking-wide">Licitații de</span>
+                        <span class="block text-green-400 text-xs font-semibold -mt-0.5 tracking-wider uppercase">Porumbei</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{% url 'home' %}" class="nav-link px-4 py-2 text-white/80 hover:text-white font-medium text-sm transition">Acasă</a>
+                    <a href="{% url 'licitatii:lista' %}" class="nav-link px-4 py-2 text-white/80 hover:text-white font-medium text-sm transition">Licitații</a>
+                    <a href="{% url 'comunitate:feed' %}" class="nav-link px-4 py-2 text-white/80 hover:text-white font-medium text-sm transition">Comunitate</a>
+
+                    {% if user.is_authenticated %}
+                        {% if user.can_sell %}
+                        <div class="relative" id="porumbei-dropdown-wrapper">
+                            <button onclick="toggleDropdown('porumbei-dd')" class="nav-link px-4 py-2 text-white/80 hover:text-white font-medium text-sm transition flex items-center gap-1">
+                                Porumbei <svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="porumbei-dd" class="dropdown-menu absolute top-full left-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
+                                <a href="{% url 'porumbei:lista' %}" class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 transition">
+                                    <i class="fas fa-dove text-green-500"></i> Porumbeii mei
+                                </a>
+                                <a href="{% url 'porumbei:adauga' %}" class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 transition border-t border-gray-50">
+                                    <i class="fas fa-plus-circle text-green-500"></i> Adaugă porumbel
+                                </a>
+                                <a href="{% url 'licitatii:creeaza' %}" class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 transition border-t border-gray-50">
+                                    <i class="fas fa-gavel text-green-500"></i> Creează licitație
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <a href="{% url 'accounts:dashboard' %}" class="nav-link px-4 py-2 text-white/80 hover:text-white font-medium text-sm transition">Dashboard</a>
+                    {% endif %}
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <!-- Notificări -->
+                        <div class="relative" id="notif-wrapper">
+                            <button onclick="toggleNotifDropdown()" class="relative p-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition" title="Notificări">
+                                <i class="fas fa-bell text-base"></i>
+                                {% if notificari_necitite > 0 %}
+                                <span id="notif-badge" class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold animate-pulse">{{ notificari_necitite }}</span>
+                                {% endif %}
+                            </button>
+                            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 animate-fade-in overflow-hidden">
+                                <div class="flex items-center justify-between px-4 py-3 bg-gray-50 border-b">
+                                    <span class="font-semibold text-gray-800 text-sm">Notificări</span>
+                                    <button onclick="marcheazaToateCitite()" class="text-xs text-green-600 hover:text-green-700 font-medium">Marchează toate citite</button>
+                                </div>
+                                <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-gray-100">
+                                    <div class="px-4 py-6 text-center text-gray-400 text-sm">Se încarcă...</div>
+                                </div>
+                                <a href="{% url 'accounts:dashboard' %}" class="block text-center px-4 py-2.5 bg-gray-50 text-green-600 text-xs font-medium hover:bg-green-50 border-t">
+                                    Vezi toate notificările
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Setări -->
+                        <a href="{% url 'accounts:profile' %}" class="p-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition hidden md:block" title="Setări">
+                            <i class="fas fa-cog text-base"></i>
+                        </a>
+
+                        <!-- User menu -->
+                        <div class="relative" id="user-dropdown-wrapper">
+                            <button onclick="toggleDropdown('user-dd')" class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-xl hover:bg-white/10 transition ml-1">
+                                <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold ring-2 ring-green-400/30">
+                                    {{ user.username|make_list|first|upper }}
+                                </div>
+                                <span class="text-sm text-white/90 font-medium hidden lg:block">{{ user.username }}</span>
+                                <svg class="w-3.5 h-3.5 text-white/50 hidden lg:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="user-dd" class="dropdown-menu absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                                <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
+                                    <p class="text-sm font-semibold text-gray-800">{{ user.first_name|default:user.username }}</p>
+                                    <p class="text-xs text-gray-500">{{ user.email }}</p>
+                                </div>
+                                <a href="{% url 'accounts:profil_public' user.username %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-user text-gray-400 w-4"></i> Profil public
+                                </a>
+                                <a href="{% url 'accounts:dashboard' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-tachometer-alt text-gray-400 w-4"></i> Dashboard
+                                </a>
+                                <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                    <i class="fas fa-cog text-gray-400 w-4"></i> Setări cont
+                                </a>
+                                <div class="border-t border-gray-100">
+                                    <button type="button" onclick="showLogoutModal()" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition">
+                                        <i class="fas fa-sign-out-alt w-4"></i> Ieșire
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="px-4 py-2 text-white/80 hover:text-white font-medium text-sm transition hidden sm:flex items-center gap-2">
+                            <i class="fas fa-sign-in-alt"></i> Autentificare
+                        </a>
+                    {% endif %}
+
+                    <!-- CTA Button -->
+                    <a href="{% url 'licitatii:lista' %}" class="bg-green-500 hover:bg-green-400 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition shadow-lg shadow-green-500/25 hover:shadow-green-400/30 ml-1 hidden sm:flex items-center gap-2">
+                        <i class="fas fa-gavel text-xs"></i> Licitează Acum
+                    </a>
+
+                    <!-- Mobile menu button -->
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden p-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition ml-1">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-navbar-dark animate-fade-in border-t border-white/10">
+            <div class="px-4 py-3 space-y-1">
+                <a href="{% url 'home' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-home mr-3 w-5 text-center"></i>Acasă</a>
+                <a href="{% url 'licitatii:lista' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-gavel mr-3 w-5 text-center"></i>Licitații</a>
+                <a href="{% url 'comunitate:feed' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-users mr-3 w-5 text-center"></i>Comunitate</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:dashboard' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-tachometer-alt mr-3 w-5 text-center"></i>Dashboard</a>
+                    {% if user.can_sell %}
+                        <a href="{% url 'porumbei:lista' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-dove mr-3 w-5 text-center"></i>Porumbeii mei</a>
+                        <a href="{% url 'porumbei:adauga' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-plus-circle mr-3 w-5 text-center"></i>Adaugă porumbel</a>
+                        <a href="{% url 'licitatii:creeaza' %}" class="block px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white font-medium transition"><i class="fas fa-gavel mr-3 w-5 text-center"></i>Creează licitație</a>
+                    {% endif %}
+                    <div class="border-t border-white/10 pt-2 mt-2">
+                        <button type="button" onclick="showLogoutModal()" class="block w-full text-left px-4 py-2.5 rounded-lg text-red-400 hover:bg-red-500/10 font-medium transition"><i class="fas fa-sign-out-alt mr-3 w-5 text-center"></i>Ieșire ({{ user.username }})</button>
+                    </div>
+                {% else %}
+                    <div class="border-t border-white/10 pt-2 mt-2 space-y-2">
+                        <a href="{% url 'accounts:login' %}" class="block text-center px-4 py-2.5 rounded-lg border border-green-500/50 text-green-400 font-medium hover:bg-green-500/10 transition">Autentificare</a>
+                        <a href="{% url 'accounts:register' %}" class="block text-center px-4 py-2.5 rounded-lg bg-green-500 text-white font-medium hover:bg-green-400 transition">Înregistrare</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 mt-4 space-y-2">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl flex items-center space-x-3 animate-fade-in premium-shadow
+            {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200
+            {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
+            {% elif message.tags == 'warning' %}bg-yellow-50 text-yellow-800 border border-yellow-200
+            {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+            {% if message.tags == 'success' %}<i class="fas fa-check-circle text-green-500 flex-shrink-0"></i>
+            {% elif message.tags == 'error' %}<i class="fas fa-exclamation-circle text-red-500 flex-shrink-0"></i>
+            {% elif message.tags == 'warning' %}<i class="fas fa-exclamation-triangle text-yellow-500 flex-shrink-0"></i>
+            {% else %}<i class="fas fa-info-circle text-blue-500 flex-shrink-0"></i>{% endif %}
+            <span class="text-sm font-medium">{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="flex-1 {% block main_class %}max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8{% endblock %} w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navbar text-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+                            <img src="{% static 'images/bursavoiajorilor.png' %}" alt="" class="h-7" onerror="this.parentElement.innerHTML='🕊️'">
+                        </div>
+                        <div>
+                            <span class="font-bold text-white text-sm block">Licitații de</span>
+                            <span class="text-green-400 text-xs font-semibold tracking-wider uppercase">Porumbei</span>
+                        </div>
+                    </div>
+                    <p class="text-white/50 text-sm leading-relaxed">Platformă premium de licitații columbofile din România.</p>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="w-9 h-9 bg-white/10 hover:bg-green-500 rounded-lg flex items-center justify-center text-white/60 hover:text-white transition"><i class="fab fa-facebook-f text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-white/10 hover:bg-green-500 rounded-lg flex items-center justify-center text-white/60 hover:text-white transition"><i class="fab fa-instagram text-sm"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white text-sm mb-4 uppercase tracking-wider">Platformă</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="{% url 'licitatii:lista' %}" class="text-white/50 hover:text-green-400 text-sm transition"><i class="fas fa-chevron-right text-[8px] text-green-500 mr-2"></i>Licitații active</a></li>
+                        <li><a href="{% url 'comunitate:feed' %}" class="text-white/50 hover:text-green-400 text-sm transition"><i class="fas fa-chevron-right text-[8px] text-green-500 mr-2"></i>Comunitate</a></li>
+                        <li><a href="{% url 'accounts:register' %}" class="text-white/50 hover:text-green-400 text-sm transition"><i class="fas fa-chevron-right text-[8px] text-green-500 mr-2"></i>Creează cont</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white text-sm mb-4 uppercase tracking-wider">Informații</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="{% url 'termeni' %}" class="text-white/50 hover:text-green-400 text-sm transition"><i class="fas fa-chevron-right text-[8px] text-green-500 mr-2"></i>Termeni și Condiții</a></li>
+                        <li><a href="{% url 'confidentialitate' %}" class="text-white/50 hover:text-green-400 text-sm transition"><i class="fas fa-chevron-right text-[8px] text-green-500 mr-2"></i>Confidențialitate</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white text-sm mb-4 uppercase tracking-wider">Contact</h4>
+                    <ul class="space-y-2.5">
+                        <li class="text-white/50 text-sm"><i class="fas fa-envelope text-green-500 text-xs mr-2"></i>contact@bursavoiajorilor.ro</li>
+                        <li class="text-white/50 text-sm"><i class="fas fa-map-marker-alt text-green-500 text-xs mr-2"></i>România</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 py-6">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="text-center sm:text-left">
+                        <p class="text-white/40 text-xs">&copy; 2026 Bursa Voiajorilor – Toate drepturile rezervate.</p>
+                        <p class="text-white/30 text-xs mt-1">Produs de <strong class="text-white/50">Marian Gabriel</strong> - <a href="https://synergyweb.ro" target="_blank" class="text-green-400 hover:text-green-300 transition font-medium">Synergyweb</a></p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-white/40 text-xs"><i class="fas fa-shield-alt text-green-500 text-[10px] mr-1"></i>Plăți securizate</span>
+                        <span class="text-white/40 text-xs"><i class="fas fa-check-circle text-green-500 text-[10px] mr-1"></i>Conturi verificate</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    function toggleDropdown(id) {
+        const dd = document.getElementById(id);
+        const isOpen = dd.classList.contains('show');
+        document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('show'));
+        if (!isOpen) dd.classList.add('show');
+    }
+    document.addEventListener('click', function(e) {
+        document.querySelectorAll('.dropdown-menu').forEach(function(dd) {
+            const wrapper = dd.parentElement;
+            if (!wrapper.contains(e.target)) dd.classList.remove('show');
+        });
+    });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+    {% if user.is_authenticated %}
+    <script>
+    const CSRF_TOKEN = '{{ csrf_token }}';
+    function toggleNotifDropdown() {
+        const dd = document.getElementById('notif-dropdown');
+        const isHidden = dd.classList.contains('hidden');
+        dd.classList.toggle('hidden');
+        if (isHidden) fetchNotificari();
+    }
+    document.addEventListener('click', function(e) {
+        const wrapper = document.getElementById('notif-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) document.getElementById('notif-dropdown').classList.add('hidden');
+    });
+    function fetchNotificari() {
+        fetch('{% url "notifications:lista" %}').then(r => r.json()).then(data => {
+            const list = document.getElementById('notif-list');
+            if (!data.notificari.length) { list.innerHTML = '<div class="px-4 py-6 text-center text-gray-400 text-sm">Nicio notificare</div>'; return; }
+            list.innerHTML = data.notificari.map(n => {
+                const icons = {'licitatie_noua':'🔔','licitatie_aprobata':'✅','licitatie_anulata':'❌','licitatie_castigata':'🏆','oferta_noua':'💰','oferta_depasita':'⚡','general':'ℹ️'};
+                const bg = n.citita ? '' : 'bg-green-50';
+                return `<a href="${n.url||'#'}" onclick="marcheazaCitita(${n.id})" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition ${bg}"><span class="text-lg flex-shrink-0 mt-0.5">${icons[n.tip]||'ℹ️'}</span><div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-800 ${n.citita?'':'font-semibold'}">${escHtml(n.titlu)}</p>${n.mesaj?`<p class="text-xs text-gray-500 mt-0.5 truncate">${escHtml(n.mesaj)}</p>`:''}<p class="text-xs text-gray-400 mt-1">${timeAgo(new Date(n.created_at))}</p></div>${!n.citita?'<span class="w-2 h-2 bg-green-500 rounded-full flex-shrink-0 mt-2"></span>':''}</a>`;
+            }).join('');
+            updateBadge(data.necitite);
+        });
+    }
+    function marcheazaCitita(id) { fetch(`/notificari/${id}/citita/`,{method:'POST',headers:{'X-CSRFToken':CSRF_TOKEN}}); }
+    function marcheazaToateCitite() { fetch('{% url "notifications:citite_toate" %}',{method:'POST',headers:{'X-CSRFToken':CSRF_TOKEN}}).then(()=>{fetchNotificari();updateBadge(0);}); }
+    function escHtml(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+    function timeAgo(date) { const s=Math.floor((Date.now()-date)/1000); if(s<60)return'acum'; if(s<3600)return Math.floor(s/60)+' min'; if(s<86400)return Math.floor(s/3600)+' ore'; return Math.floor(s/86400)+' zile'; }
+    function updateBadge(count) {
+        let badge = document.getElementById('notif-badge');
+        if (count > 0) {
+            if (!badge) { const btn=document.querySelector('#notif-wrapper button'); badge=document.createElement('span'); badge.id='notif-badge'; badge.className='absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold animate-pulse'; btn.appendChild(badge); }
+            badge.textContent = count; badge.classList.remove('hidden');
+        } else if (badge) { badge.classList.add('hidden'); }
+    }
+    (function(){
+        const wsProto=location.protocol==='https:'?'wss':'ws';
+        const wsUrl=wsProto+'://'+location.host+'/ws/notificari/';
+        let ws=null,reconnAttempts=0;
+        function connectNotifWS(){
+            ws=new WebSocket(wsUrl);
+            ws.onopen=function(){reconnAttempts=0;};
+            ws.onmessage=function(e){
+                const data=JSON.parse(e.data);
+                if(data.tip==='notificare_noua'){
+                    updateBadge(data.necitite);
+                    const dd=document.getElementById('notif-dropdown');
+                    if(dd&&!dd.classList.contains('hidden'))fetchNotificari();
+                    const toast=document.createElement('div');
+                    toast.className='fixed bottom-4 right-4 bg-white border border-gray-200 shadow-2xl rounded-xl px-5 py-4 z-50 max-w-sm cursor-pointer';
+                    toast.style.animation='slideUp 0.3s ease-out';
+                    toast.innerHTML='<div class="flex items-start gap-3"><span class="text-xl">'+escHtml(data.icon)+'</span><div class="flex-1"><p class="text-sm font-semibold text-gray-800">'+escHtml(data.titlu)+'</p>'+(data.mesaj?'<p class="text-xs text-gray-500 mt-0.5">'+escHtml(data.mesaj)+'</p>':'')+'</div></div>';
+                    toast.onclick=function(){if(data.url)window.location.href=data.url;toast.remove();};
+                    document.body.appendChild(toast);
+                    setTimeout(function(){if(toast.parentNode)toast.remove();},6000);
+                }
+            };
+            ws.onclose=function(){reconnAttempts++;setTimeout(connectNotifWS,Math.min(1000*Math.pow(2,reconnAttempts),30000));};
+            ws.onerror=function(){ws.close();};
+        }
+        connectNotifWS();
+        if(!document.getElementById('ws-toast-style')){const s=document.createElement('style');s.id='ws-toast-style';s.textContent='@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}';document.head.appendChild(s);}
+    })();
+    </script>
+    {% endif %}
+
+    <!-- Logout Modal -->
+    <div id="logoutModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full transform scale-75 transition-all duration-300">
+            <div class="p-6 text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-sign-out-alt text-red-500 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-black text-gray-900 mb-2">Confirmi ieșirea?</h3>
+                <p class="text-gray-500 text-sm mb-6">Vei fi deconectat din contul tău.</p>
+                <div class="flex gap-3">
+                    <button type="button" onclick="hideLogoutModal()" class="flex-1 px-4 py-2.5 border border-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition">
+                        Anulează
+                    </button>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="flex-1">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full px-4 py-2.5 bg-red-500 text-white rounded-xl font-bold hover:bg-red-600 transition">
+                            Da, ieși
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function showLogoutModal() {
+        const modal = document.getElementById('logoutModal');
+        const content = modal.querySelector('div > div');
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        content.classList.remove('scale-75');
+        content.classList.add('scale-100');
+    }
+    
+    function hideLogoutModal() {
+        const modal = document.getElementById('logoutModal');
+        const content = modal.querySelector('div > div');
+        content.classList.remove('scale-100');
+        content.classList.add('scale-75');
+        setTimeout(() => {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+        }, 150);
+    }
+    
+    // Close modal on backdrop click
+    document.getElementById('logoutModal').addEventListener('click', function(e) {
+        if (e.target === this) hideLogoutModal();
+    });
+    
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') hideLogoutModal();
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Creează licitație – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-gavel text-brand text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-black text-gray-900">Creează o licitație</h1>
+        <p class="text-gray-500 mt-2">Licitația va fi activată după aprobarea administratorului</p>
+    </div>
+
+    {% if not form.fields.porumbel.queryset.exists %}
+    <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-6 rounded-2xl text-center">
+        <div class="w-12 h-12 bg-yellow-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-exclamation-triangle text-yellow-500 text-xl"></i>
+        </div>
+        <p class="font-bold mb-1">Nu ai porumbei disponibili</p>
+        <p class="text-sm">Adaugă mai întâi un porumbel pentru a putea crea o licitație.</p>
+        <a href="{% url 'porumbei:adauga' %}" class="inline-flex items-center gap-2 mt-4 bg-brand hover:bg-brand-dark text-white px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-lg shadow-brand/20">
+            <i class="fas fa-plus-circle"></i> Adaugă porumbel
+        </a>
+    </div>
+    {% else %}
+
+    <form method="post" class="bg-white p-8 rounded-2xl shadow-md border border-gray-100 space-y-5" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="bg-red-50 text-red-700 p-4 rounded-xl border border-red-200 text-sm flex items-center gap-2">
+            <i class="fas fa-exclamation-circle text-red-500 flex-shrink-0"></i>
+            <span>{% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}</span>
+        </div>
+        {% endif %}
+
+        <!-- Porumbel -->
+        <div>
+            <label for="id_porumbel" class="block text-sm font-bold text-gray-700 mb-1.5"><i class="fas fa-dove text-brand mr-1"></i> Porumbelul tău</label>
+            <select name="porumbel" id="id_porumbel" required
+                    class="w-full border {% if form.porumbel.errors %}border-red-400{% else %}border-gray-200{% endif %} rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm bg-white">
+                <option value="">— Alege un porumbel —</option>
+                {% for p in form.porumbel.field.queryset %}
+                <option value="{{ p.pk }}" {% if form.porumbel.value|stringformat:"s" == p.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ p.serie_inel }} – {{ p.nume|default:p.culoare }} ({{ p.an_nastere }})
+                </option>
+                {% endfor %}
+            </select>
+            {% for error in form.porumbel.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+        </div>
+
+        <!-- Pret start -->
+        <div>
+            <label for="id_pret_start" class="block text-sm font-bold text-gray-700 mb-1.5"><i class="fas fa-tag text-brand mr-1"></i> Preț de start (RON)</label>
+            <div class="relative">
+                <input type="number" name="pret_start" id="id_pret_start" required min="1" step="1"
+                       value="{{ form.pret_start.value|default:'' }}"
+                       placeholder="100"
+                       class="w-full border {% if form.pret_start.errors %}border-red-400{% else %}border-gray-200{% endif %} rounded-xl px-4 py-3 pr-14 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-bold">RON</span>
+            </div>
+            {% for error in form.pret_start.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+        </div>
+
+        <!-- Date & Time -->
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label for="id_start_time" class="block text-sm font-bold text-gray-700 mb-1.5"><i class="fas fa-play text-brand mr-1"></i> Deschidere</label>
+                <input type="datetime-local" name="start_time" id="id_start_time" required
+                       value="{{ form.start_time.value|default:'' }}"
+                       class="w-full border {% if form.start_time.errors %}border-red-400{% else %}border-gray-200{% endif %} rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm">
+                {% for error in form.start_time.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label for="id_end_time" class="block text-sm font-bold text-gray-700 mb-1.5"><i class="fas fa-flag-checkered text-brand mr-1"></i> Închidere</label>
+                <input type="datetime-local" name="end_time" id="id_end_time" required
+                       value="{{ form.end_time.value|default:'' }}"
+                       class="w-full border {% if form.end_time.errors %}border-red-400{% else %}border-gray-200{% endif %} rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm">
+                {% for error in form.end_time.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-xl text-sm flex items-start space-x-3">
+            <i class="fas fa-info-circle text-blue-500 flex-shrink-0 mt-0.5"></i>
+            <div>
+                <p class="font-bold">Aprobare necesară</p>
+                <p class="mt-0.5 text-blue-700 text-xs">Licitația va fi vizibilă și activă doar după aprobarea de către un administrator.</p>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white py-3.5 rounded-xl font-black transition shadow-lg shadow-brand/20 text-sm">
+            <i class="fas fa-paper-plane mr-2"></i> Trimite spre aprobare
+        </button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

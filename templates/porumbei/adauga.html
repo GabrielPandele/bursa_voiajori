@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}{% if edit_mode %}Editează Porumbel{% else %}Adaugă Porumbel{% endif %} – Bursa Voiajorilor{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <a href="{% url 'accounts:dashboard' %}" class="text-brand hover:text-brand-dark text-sm inline-flex items-center gap-1 mb-2"><i class="fas fa-arrow-left text-xs"></i> Dashboard</a>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 flex items-center gap-3">
+            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center"><i class="fas fa-plus-circle text-brand"></i></div>
+            {% if edit_mode %}Editează porumbel{% else %}Adaugă un porumbel{% endif %}
+        </h1>
+        <p class="text-gray-500 mt-1">{% if edit_mode %}Actualizează datele și imaginile porumbelului.{% else %}Completează fișa tehnică și încarcă fotografii ale porumbelului.{% endif %}</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Identificare -->
+        <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+            <h2 class="text-base font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-id-card text-brand"></i> Identificare
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for field in form %}
+                    {% if field.name == 'serie_inel' or field.name == 'nume' or field.name == 'an_nastere' or field.name == 'sex' or field.name == 'culoare' %}
+                    <div{% if field.name == 'serie_inel' %} class="md:col-span-2"{% endif %}>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-1.5">
+                            {{ field.label }}{% if field.field.required %} <span class="text-red-400">*</span>{% endif %}
+                        </label>
+                        {% if field.name == 'sex' %}
+                            <select name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                                    class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm bg-white">
+                                {% for value, label in field.field.choices %}
+                                <option value="{{ value }}" {% if field.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        {% else %}
+                            <input type="{{ field.field.widget.input_type|default:'text' }}"
+                                   name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                                   value="{{ field.value|default:'' }}"
+                                   placeholder="{% if field.name == 'serie_inel' %}ex: RO-2024-123456{% elif field.name == 'nume' %}Opțional{% endif %}"
+                                   class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm"
+                                   {% if field.field.required %}required{% endif %}>
+                        {% endif %}
+                        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Genealogie -->
+        <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+            <h2 class="text-base font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-sitemap text-brand"></i> Genealogie
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for field in form %}
+                    {% if field.name == 'linie_genealogica' or field.name == 'crescator' or field.name == 'tata_serie' or field.name == 'mama_serie' %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-1.5">{{ field.label }}</label>
+                        <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                               value="{{ field.value|default:'' }}"
+                               class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm">
+                        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Performanțe & Sănătate -->
+        <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+            <h2 class="text-base font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-heartbeat text-brand"></i> Performanțe & Sănătate
+            </h2>
+            <div class="space-y-4">
+                {% for field in form %}
+                    {% if field.name == 'descriere_performante' %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-1.5">{{ field.label }}</label>
+                        <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="3"
+                                  class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm"
+                                  placeholder="Descrie competițiile, premiile și rezultatele porumbelului...">{{ field.value|default:'' }}</textarea>
+                        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% elif field.name == 'detalii_sanatate' %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-1.5">{{ field.label }}</label>
+                        <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="2"
+                                  class="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition text-sm"
+                                  placeholder="Detalii despre starea de sănătate, vaccinări...">{{ field.value|default:'' }}</textarea>
+                        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% elif field.name == 'vaccinat_paramixoviroza' %}
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                        <input type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                               {% if field.value %}checked{% endif %}
+                               class="w-5 h-5 rounded border-gray-300 text-brand focus:ring-brand">
+                        <label for="{{ field.id_for_label }}" class="text-sm font-bold text-gray-700"><i class="fas fa-syringe text-brand mr-1"></i> {{ field.label }}</label>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Fotografii -->
+        <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+            <h2 class="text-base font-black text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-camera text-brand"></i> Fotografii
+            </h2>
+            <div class="border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center hover:border-brand hover:bg-green-50/30 transition" id="drop-zone">
+                <div class="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-cloud-upload-alt text-brand text-xl"></i>
+                </div>
+                <p class="text-gray-500 text-sm mb-2">Trage fotografiile aici sau</p>
+                <label for="id_imagini" class="inline-flex items-center gap-2 bg-brand hover:bg-brand-dark text-white px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer shadow-lg shadow-brand/20">
+                    <i class="fas fa-folder-open"></i> Alege fișiere
+                </label>
+                <input type="file" name="imagini" id="id_imagini" multiple accept="image/*"
+                       class="hidden" onchange="previewImages(this)">
+                <p class="text-xs text-gray-400 mt-3">JPG, PNG sau WebP. Se comprimă automat + watermark.</p>
+                {% for error in form.imagini.errors %}<p class="text-red-600 text-xs mt-2">{{ error }}</p>{% endfor %}
+            </div>
+            <div id="preview-grid" class="grid grid-cols-4 gap-2 mt-3" style="display:none;"></div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex items-center gap-4">
+            <button type="submit" class="bg-brand hover:bg-brand-dark text-white px-8 py-3.5 rounded-xl font-black transition shadow-lg shadow-brand/20 text-sm">
+                <i class="fas fa-dove mr-2"></i> {% if edit_mode %}Salvează modificările{% else %}Adaugă porumbel{% endif %}
+            </button>
+            <a href="{% url 'accounts:dashboard' %}" class="text-gray-500 hover:text-gray-700 text-sm font-medium">Anulează</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function previewImages(input) {
+    var grid = document.getElementById('preview-grid');
+    grid.innerHTML = '';
+    grid.style.display = 'grid';
+    Array.from(input.files).forEach(function(file, i) {
+        if (!file.type.startsWith('image/')) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var div = document.createElement('div');
+            div.className = 'relative rounded-xl overflow-hidden border border-gray-100 shadow-sm';
+            div.innerHTML = '<img src="' + e.target.result + '" class="w-full h-24 object-cover">'
+                + (i === 0 ? '<span class="absolute top-1 left-1 bg-brand text-white text-[10px] px-2 py-0.5 rounded-lg font-bold">Principală</span>' : '');
+            grid.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+var dz = document.getElementById('drop-zone');
+['dragenter','dragover'].forEach(function(e) {
+    dz.addEventListener(e, function(ev) { ev.preventDefault(); dz.classList.add('border-brand','bg-green-50'); });
+});
+['dragleave','drop'].forEach(function(e) {
+    dz.addEventListener(e, function(ev) { ev.preventDefault(); dz.classList.remove('border-brand','bg-green-50'); });
+});
+dz.addEventListener('drop', function(ev) {
+    var input = document.getElementById('id_imagini');
+    input.files = ev.dataTransfer.files;
+    previewImages(input);
+});
+</script>
+{% endblock %}
